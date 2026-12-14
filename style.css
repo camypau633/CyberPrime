@@ -54,3 +54,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--yellow);outline-off
 .result-stats strong{display:block;margin-top:8px;color:var(--cyan);font:800 clamp(20px,6vw,29px) var(--font-head);text-shadow:0 0 12px rgba(0,243,255,.35)}
 .game-result .btn{width:min(100%,310px)}
 .game-result .btn-bonus{margin-top:10px}
+
+/* External promo catalog, inventory and PWA install control */
+.install-cta{padding:9px 11px;border:1px solid var(--cyan);background:rgba(0,243,255,.08);color:var(--cyan);font:700 9px var(--font-head);letter-spacing:.7px;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.install-cta[hidden]{display:none}
+.catalog-loading{grid-column:1/-1;padding:26px 12px;text-align:center;border:1px dashed var(--line);color:var(--cyan);font:600 11px var(--font-head);letter-spacing:1.5px}
+.need-more{margin:10px 0 0!important;color:#ff9ab7!important;font-size:12px!important}
+.inventory-item{align-items:stretch}
+.inventory-main{width:100%;min-width:0}
+.inventory-main h2{margin:6px 0}
+.code-frame{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 12px;padding:12px;border:1px solid rgba(252,238,10,.5);background:linear-gradient(110deg,rgba(252,238,10,.07),rgba(255,0,85,.045));box-shadow:inset 0 0 18px rgba(252,238,10,.035)}
+.code-label{flex-basis:100%;color:#9ba7b9;font:600 9px var(--font-head);letter-spacing:1.5px}
+.code-frame strong{flex:1;min-width:120px;color:var(--yellow);font:800 16px var(--font-head);letter-spacing:1.4px;overflow-wrap:anywhere;text-shadow:0 0 12px rgba(252,238,10,.3)}
+.copy-code{padding:10px 12px;border:1px solid var(--yellow);background:rgba(252,238,10,.1);color:var(--yellow);font:700 9px var(--font-head);letter-spacing:.7px}
+.activate-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:11px 15px;background:var(--pink);color:#fff;text-decoration:none;font:800 10px var(--font-head);letter-spacing:1px;box-shadow:0 0 18px rgba(255,0,85,.2);clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+.invalid-link{color:#ff9ab7;font:600 10px var(--font-head)}
+.empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:16px}
+.empty-state .btn-small{min-height:38px}
+@media(max-width:390px){.brand-name{font-size:12px}.install-cta{padding:8px 7px;font-size:8px}.code-frame strong{font-size:14px}}
