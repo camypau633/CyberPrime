@@ -109,8 +109,8 @@
     const available = state.lastDailyBonus !== localDateKey();
     const button = $('#daily-bonus');
     button.disabled = !available;
-    button.innerHTML = available ? 'ЕЖЕДНЕВНЫЙ БОНУС <b>+150 КР.</b>' : 'БОНУС УЖЕ ПОЛУЧЕН';
-    $('#daily-note').textContent = available ? 'Бонус доступен один раз в календарный день' : 'Возвращайся завтра за новой наградой';
+    button.textContent = available ? '🎁 +150 CR ежедневно' : '✓ Бонус получен сегодня';
+    $('#daily-note').textContent = available ? 'Забирай бонус каждый день' : 'Новая награда будет доступна завтра';
   }
 
   function claimDailyBonus() {
