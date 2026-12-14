@@ -102,7 +102,7 @@
   }
 
   function renderWallet() {
-    $('#balance').innerHTML = state.credits.toLocaleString('ru-RU') + ' <small>CR</small>';
+    $('#balance').innerHTML = state.credits.toLocaleString('ru-RU') + ' <small>КР.</small>';
   }
 
   function renderDailyBonus() {
@@ -148,13 +148,13 @@
     root.innerHTML = promos.map((prize, index) => {
       const owned = state.inventory.includes(prize.id);
       const enough = state.credits >= prize.cost;
-      const category = escapeHtml(prize.tag || 'SPECIAL DROP');
+      const category = escapeHtml(prize.tag || 'СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ');
       return '<article class="prize-card">' +
         '<div class="prize-art ' + (index % 3 === 1 ? 'art-pink' : index % 3 === 2 ? 'art-yellow' : 'art-cyan') + '"><span>' + String(index + 1).padStart(2, '0') + '</span></div>' +
         '<p class="eyebrow">' + category + '</p><h2>' + escapeHtml(prize.title) + '</h2><p>' + escapeHtml(prize.desc) + '</p>' +
-        '<div class="prize-buy"><strong>' + prize.cost.toLocaleString('ru-RU') + ' <small>CR</small></strong>' +
-        '<button class="btn btn-small" type="button" data-buy="' + escapeHtml(prize.id) + '"' + (owned || !enough ? ' disabled' : '') + '>' + (owned ? 'ПОЛУЧЕНО' : enough ? 'ОБМЕНЯТЬ' : 'НЕ ХВАТАЕТ CR') + '</button></div>' +
-        (!owned && !enough ? '<p class="need-more">Нужно ещё ' + (prize.cost - state.credits).toLocaleString('ru-RU') + ' CR</p>' : '') +
+        '<div class="prize-buy"><strong>' + prize.cost.toLocaleString('ru-RU') + ' <small>КР.</small></strong>' +
+        '<button class="btn btn-small" type="button" data-buy="' + escapeHtml(prize.id) + '"' + (owned || !enough ? ' disabled' : '') + '>' + (owned ? 'ПОЛУЧЕНО' : enough ? 'ОБМЕНЯТЬ' : 'НЕ ХВАТАЕТ КРЕДИТОВ') + '</button></div>' +
+        (!owned && !enough ? '<p class="need-more">Нужно ещё ' + (prize.cost - state.credits).toLocaleString('ru-RU') + ' кредитов</p>' : '') +
         '</article>';
     }).join('');
   }
@@ -168,7 +168,7 @@
     }
     if (state.credits < prize.cost) {
       const missing = prize.cost - state.credits;
-      showToast('НЕ ХВАТАЕТ ' + missing.toLocaleString('ru-RU') + ' CR');
+      showToast('НЕ ХВАТАЕТ ' + missing.toLocaleString('ru-RU') + ' КР.');
       return;
     }
     state.credits -= prize.cost;
@@ -187,7 +187,7 @@
     const root = $('#inventory-list');
     if (!root) return;
     const items = state.inventory.map(id => promos.find(item => item.id === id)).filter(Boolean);
-    $('#inventory-count').textContent = items.length + ' ITEMS';
+    $('#inventory-count').textContent = items.length + ' ПРОМОКОДОВ';
     if (!state.inventory.length) {
       root.innerHTML = '<div class="empty-state"><span>◇</span><h2>ХРАНИЛИЩЕ ПУСТО</h2><p>Заработай CR и обменяй их на первый промокод.</p><div class="empty-actions"><button class="btn btn-small" type="button" data-go="terminal">ОТКРЫТЬ ТЕРМИНАЛ</button><button class="btn btn-small" type="button" data-go="game">ЗАПУСТИТЬ ИГРУ</button></div></div>';
       return;
@@ -195,7 +195,7 @@
     root.innerHTML = items.map(item => {
       const url = safePartnerUrl(item.url);
       return '<article class="inventory-item">' +
-        '<div class="inventory-main"><p class="eyebrow">' + escapeHtml(item.tag || 'UNLOCKED DROP') + '</p><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.desc) + '</p>' +
+        '<div class="inventory-main"><p class="eyebrow">' + escapeHtml(item.tag || 'ПОЛУЧЕННЫЙ ПРОМОКОД') + '</p><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.desc) + '</p>' +
         '<div class="code-frame"><span class="code-label">ВАШ ПРОМОКОД</span><strong>' + escapeHtml(item.code) + '</strong><button class="copy-code" type="button" data-copy="' + escapeHtml(item.code) + '">СКОПИРОВАТЬ КОД</button></div>' +
         (url ? '<a class="activate-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">АКТИВИРОВАТЬ НА САЙТЕ ↗</a>' : '<span class="invalid-link">ПАРТНЁРСКАЯ ССЫЛКА НЕДОСТУПНА</span>') +
         '</div></article>';
@@ -254,12 +254,12 @@
       const choice = await installPrompt.userChoice;
       installPrompt = null;
       button.hidden = true;
-      if (choice && choice.outcome === 'accepted') showToast('CYBERPRIME УСТАНАВЛИВАЕТСЯ');
+      if (choice && choice.outcome === 'accepted') showToast('ПРИЛОЖЕНИЕ УСТАНАВЛИВАЕТСЯ');
     });
     window.addEventListener('appinstalled', () => {
       installPrompt = null;
       button.hidden = true;
-      showToast('CYBERPRIME УСТАНОВЛЕНО');
+      showToast('ПРИЛОЖЕНИЕ УСТАНОВЛЕНО');
     });
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) button.hidden = true;
   }
@@ -275,7 +275,7 @@
       state.credits += bonus;
       if (!saveState()) { state.credits -= bonus; return 0; }
       render();
-      showToast("+" + bonus + " CR — ЗОЛОТОЙ ЧИП ПОЛУЧЕН");
+      showToast("+" + bonus + " КРЕДИТОВ — БОНУСНЫЙ ЧИП ПОЛУЧЕН");
       return bonus;
     }
   };
