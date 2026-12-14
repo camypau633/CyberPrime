@@ -268,7 +268,16 @@
     navigate,
     showToast,
     awardGameRun,
-    getBalance: () => state.credits
+    getBalance: () => state.credits,
+    addCredits: amount => {
+      const bonus = Math.max(0, Math.floor(Number(amount) || 0));
+      if (!bonus) return 0;
+      state.credits += bonus;
+      if (!saveState()) { state.credits -= bonus; return 0; }
+      render();
+      showToast("+" + bonus + " CR — ЗОЛОТОЙ ЧИП ПОЛУЧЕН");
+      return bonus;
+    }
   };
   if (window.CyberPrimeGame) {
     window.CyberPrimeGame.onGameOver = (floors, payout) => awardGameRun(floors, payout);
