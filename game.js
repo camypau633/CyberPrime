@@ -200,7 +200,7 @@
       this.blocks.push(block);
       this.score += 1;
       this.current = this.makeMovingBlock();
-      this.cameraTarget = Math.max(0, (this.height * 0.36) - (block.y + this.cameraY));
+      this.cameraTarget = Math.max(0, (this.height * 0.36) - block.y);
       this.updateHud(perfect);
     }
 
