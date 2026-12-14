@@ -109,7 +109,7 @@
     const available = state.lastDailyBonus !== localDateKey();
     const button = $('#daily-bonus');
     button.disabled = !available;
-    button.innerHTML = available ? 'ЕЖЕДНЕВНЫЙ БОНУС <b>+150 CR</b>' : 'БОНУС УЖЕ ПОЛУЧЕН';
+    button.innerHTML = available ? 'ЕЖЕДНЕВНЫЙ БОНУС <b>+150 КР.</b>' : 'БОНУС УЖЕ ПОЛУЧЕН';
     $('#daily-note').textContent = available ? 'Бонус доступен один раз в календарный день' : 'Возвращайся завтра за новой наградой';
   }
 
@@ -122,7 +122,7 @@
     state.lastDailyBonus = localDateKey();
     if (!saveState()) return;
     render();
-    showToast('+150 CR ДОБАВЛЕНО НА СЧЁТ');
+    showToast('+150 КР. ДОБАВЛЕНО НА СЧЁТ');
   }
 
   function navigate(tab) {
@@ -189,7 +189,7 @@
     const items = state.inventory.map(id => promos.find(item => item.id === id)).filter(Boolean);
     $('#inventory-count').textContent = items.length + ' ПРОМОКОДОВ';
     if (!state.inventory.length) {
-      root.innerHTML = '<div class="empty-state"><span>◇</span><h2>ХРАНИЛИЩЕ ПУСТО</h2><p>Заработай CR и обменяй их на первый промокод.</p><div class="empty-actions"><button class="btn btn-small" type="button" data-go="terminal">ОТКРЫТЬ ТЕРМИНАЛ</button><button class="btn btn-small" type="button" data-go="game">ЗАПУСТИТЬ ИГРУ</button></div></div>';
+      root.innerHTML = '<div class="empty-state"><span>◇</span><h2>ХРАНИЛИЩЕ ПУСТО</h2><p>Заработай КР. и обменяй их на первый промокод.</p><div class="empty-actions"><button class="btn btn-small" type="button" data-go="terminal">ОТКРЫТЬ ТЕРМИНАЛ</button><button class="btn btn-small" type="button" data-go="game">НАЧАТЬ ИГРУ</button></div></div>';
       return;
     }
     root.innerHTML = items.map(item => {
