@@ -7,7 +7,7 @@
   <meta name="description" content="CyberPrime — киберпанк-терминал с игрой, наградами и инвентарём.">
   <title>CyberPrime // Neural Arcade</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,6 +26,7 @@
         <span class="wallet-label">БАЛАНС</span>
         <strong id="balance">50 <small>CR</small></strong>
       </div>
+      <button class="install-cta" id="install-app" type="button" hidden>＋ УСТАНОВИТЬ</button>
     </header>
 
     <main class="main-content">
@@ -72,7 +73,7 @@
             <div class="prize-buy"><strong>500 <small>CR</small></strong><button class="btn btn-small" data-buy="zero-day">ПОЛУЧИТЬ</button></div>
           </article>
         </div>
-        <p class="fine-print">Демонстрационные награды. Реальные промокоды и каталог подключаются на следующем этапе.</p>
+        <p class="fine-print">Каталог загружается из promos.json. Для изменения предложений отредактируй JSON-файл в корне проекта.</p>
       </section>
 
       <section class="view" id="view-inventory" aria-labelledby="inventory-title">
