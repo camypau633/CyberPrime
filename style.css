@@ -72,3 +72,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--yellow);outline-off
 .empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:16px}
 .empty-state .btn-small{min-height:38px}
 @media(max-width:390px){.brand-name{font-size:12px}.install-cta{padding:8px 7px;font-size:8px}.code-frame strong{font-size:14px}}
+
+/* Premium arcade polish */
+.game-frame{isolation:isolate;background:linear-gradient(180deg,#160d2b,#080d19 62%,#050912);box-shadow:0 0 34px rgba(0,243,255,.12),0 0 70px rgba(255,0,120,.06),inset 0 0 55px rgba(0,243,255,.06)}
+.game-frame:before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(0,243,255,.055),transparent 30%,transparent 70%,rgba(255,0,120,.055));mix-blend-mode:screen}
+.stack-hud{z-index:3}
+.sound-toggle{position:absolute;top:17px;right:14px;pointer-events:auto;padding:7px 9px;border:1px solid rgba(0,243,255,.35);background:rgba(5,10,22,.72);color:var(--cyan);font:700 8px var(--font-head);letter-spacing:.8px;box-shadow:0 0 14px rgba(0,243,255,.12);backdrop-filter:blur(8px)}
+.sound-toggle.sound-muted{color:#7c8798;border-color:rgba(124,135,152,.35)}
+.stack-combo{right:18px;top:53px}
+.stack-hint{z-index:2;text-shadow:0 0 10px rgba(0,243,255,.8)}
+@media(max-width:390px){.sound-toggle{top:14px;right:10px;font-size:7px;padding:6px}.stack-combo{top:48px}}
