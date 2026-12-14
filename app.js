@@ -157,6 +157,9 @@
     awardGameRun,
     getBalance: () => state.credits
   };
+  if (window.CyberPrimeGame) {
+    window.CyberPrimeGame.onGameOver = (floors, payout) => awardGameRun(floors, payout);
+  }
 
   document.addEventListener('click', event => {
     const tabButton = event.target.closest('[data-tab]');
