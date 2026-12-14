@@ -4,15 +4,12 @@
   const STORAGE_KEY = 'cyberprime.save.v1';
   const STARTING_CREDITS = 50;
   const DAILY_REWARD = 150;
-  const CATALOG = [
-    { id: 'neon-access', name: 'NEON ACCESS', description: 'Тестовый промокод для первого дропа.', price: 100, code: 'NEON-7X4P' },
-    { id: 'ghost-protocol', name: 'GHOST PROTOCOL', description: 'Редкий цифровой артефакт из терминала.', price: 250, code: 'GHOST-9Q2K' },
-    { id: 'zero-day', name: 'ZERO DAY', description: 'Легендарный промокод.', price: 500, code: 'ZERO-0D77' }
-  ];
-
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = loadState();
+  let promos = [];
+  let promosLoaded = false;
   let toastTimer;
+  let installPrompt = null;
 
   function localDateKey(date = new Date()) {
     const year = date.getFullYear();
@@ -25,20 +22,23 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        const fresh = { version: 1, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [] };
+        const fresh = { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [] };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
         return fresh;
       }
       const saved = JSON.parse(raw);
       return {
-        version: 1,
+        version: 2,
         credits: Number.isFinite(saved.credits) && saved.credits >= 0 ? Math.floor(saved.credits) : STARTING_CREDITS,
         lastDailyBonus: typeof saved.lastDailyBonus === 'string' ? saved.lastDailyBonus : null,
-        inventory: Array.isArray(saved.inventory) ? saved.inventory.filter(item => item && typeof item.id === 'string' && typeof item.code === 'string') : []
+        // Earlier versions stored full promo objects. Keep only their stable IDs.
+        inventory: Array.isArray(saved.inventory)
+          ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string'))]
+          : []
       };
     } catch (error) {
       console.warn('CyberPrime: не удалось прочитать сохранение.', error);
-      return { version: 1, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [] };
+      return { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [] };
     }
   }
 
@@ -55,10 +55,50 @@
 
   function showToast(message) {
     const toast = $('#toast');
+    if (!toast) return;
     toast.textContent = message;
     toast.classList.add('show');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+
+  function safePartnerUrl(value) {
+    try {
+      const url = new URL(value, window.location.href);
+      return url.protocol === 'https:' ? url.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  async function loadPromos() {
+    const root = $('#prize-list');
+    if (root) root.innerHTML = '<div class="catalog-loading">ПОДКЛЮЧЕНИЕ К КАТАЛОГУ НАГРАД...</div>';
+    try {
+      const response = await fetch('./promos.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error('promos.json должен содержать массив объектов');
+      promos = data.filter(item =>
+        item && typeof item.id === 'string' && item.id &&
+        typeof item.title === 'string' && typeof item.desc === 'string' &&
+        Number.isFinite(Number(item.cost)) && Number(item.cost) >= 0 &&
+        typeof item.code === 'string' && typeof item.url === 'string'
+      ).map(item => ({ ...item, cost: Math.floor(Number(item.cost)) }));
+      promosLoaded = true;
+      render();
+    } catch (error) {
+      console.error('CyberPrime: каталог наград недоступен.', error);
+      promos = [];
+      promosLoaded = false;
+      if (root) root.innerHTML = '<div class="empty-state"><span>⚠</span><h2>КАТАЛОГ НЕДОСТУПЕН</h2><p>Не удалось загрузить promos.json. Проверьте файл и подключение.</p><button class="btn btn-small" type="button" data-reload-promos>ПОВТОРИТЬ</button></div>';
+    }
   }
 
   function renderWallet() {
@@ -80,75 +120,148 @@
     }
     state.credits += DAILY_REWARD;
     state.lastDailyBonus = localDateKey();
-    saveState();
+    if (!saveState()) return;
     render();
     showToast('+150 CR ДОБАВЛЕНО НА СЧЁТ');
   }
 
   function navigate(tab) {
-    const allowed = ['game', 'terminal', 'inventory'];
-    if (!allowed.includes(tab)) return;
+    if (!['game', 'terminal', 'inventory'].includes(tab)) return;
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + tab));
     document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
+    if (tab === 'terminal') renderTerminal();
     if (tab === 'inventory') renderInventory();
     if (tab === 'game' && window.CyberPrimeGame) window.CyberPrimeGame.resize();
   }
 
+  function renderTerminal() {
+    const root = $('#prize-list');
+    if (!root) return;
+    if (!promosLoaded) {
+      if (!promos.length) root.innerHTML = '<div class="catalog-loading">КАТАЛОГ НАГРАД НЕ ЗАГРУЖЕН</div>';
+      return;
+    }
+    if (!promos.length) {
+      root.innerHTML = '<div class="empty-state"><span>◇</span><h2>НЕТ АКТИВНЫХ ПРЕДЛОЖЕНИЙ</h2><p>Загляни позже — каталог обновляется.</p></div>';
+      return;
+    }
+    root.innerHTML = promos.map((prize, index) => {
+      const owned = state.inventory.includes(prize.id);
+      const enough = state.credits >= prize.cost;
+      const category = escapeHtml(prize.tag || 'SPECIAL DROP');
+      return '<article class="prize-card">' +
+        '<div class="prize-art ' + (index % 3 === 1 ? 'art-pink' : index % 3 === 2 ? 'art-yellow' : 'art-cyan') + '"><span>' + String(index + 1).padStart(2, '0') + '</span></div>' +
+        '<p class="eyebrow">' + category + '</p><h2>' + escapeHtml(prize.title) + '</h2><p>' + escapeHtml(prize.desc) + '</p>' +
+        '<div class="prize-buy"><strong>' + prize.cost.toLocaleString('ru-RU') + ' <small>CR</small></strong>' +
+        '<button class="btn btn-small" type="button" data-buy="' + escapeHtml(prize.id) + '"' + (owned || !enough ? ' disabled' : '') + '>' + (owned ? 'ПОЛУЧЕНО' : enough ? 'ОБМЕНЯТЬ' : 'НЕ ХВАТАЕТ CR') + '</button></div>' +
+        (!owned && !enough ? '<p class="need-more">Нужно ещё ' + (prize.cost - state.credits).toLocaleString('ru-RU') + ' CR</p>' : '') +
+        '</article>';
+    }).join('');
+  }
+
   function buyPrize(id) {
-    const prize = CATALOG.find(item => item.id === id);
+    const prize = promos.find(item => item.id === id);
     if (!prize) return;
-    if (state.inventory.some(item => item.id === id)) {
-      showToast('ЭТОТ ПРОМОКОД УЖЕ В ИНВЕНТАРЕ');
+    if (state.inventory.includes(id)) {
+      showToast('ЭТОТ ПРИЗ УЖЕ В ИНВЕНТАРЕ');
       return;
     }
-    if (state.credits < prize.price) {
-      showToast('НЕДОСТАТОЧНО КРЕДИТОВ');
+    if (state.credits < prize.cost) {
+      const missing = prize.cost - state.credits;
+      showToast('НЕ ХВАТАЕТ ' + missing.toLocaleString('ru-RU') + ' CR');
       return;
     }
-    state.credits -= prize.price;
-    state.inventory.unshift({ id: prize.id, name: prize.name, description: prize.description, code: prize.code, acquiredAt: new Date().toISOString() });
-    saveState();
+    state.credits -= prize.cost;
+    state.inventory.unshift(id);
+    if (!saveState()) {
+      state.credits += prize.cost;
+      state.inventory = state.inventory.filter(item => item !== id);
+      return;
+    }
     render();
-    showToast('ПРОМОКОД ДОБАВЛЕН В ИНВЕНТАРЬ');
+    showToast('ПРИЗ РАЗБЛОКИРОВАН — ДОБАВЛЕН В ИНВЕНТАРЬ');
+    navigate('inventory');
   }
 
   function renderInventory() {
     const root = $('#inventory-list');
-    $('#inventory-count').textContent = state.inventory.length + ' ITEMS';
+    if (!root) return;
+    const items = state.inventory.map(id => promos.find(item => item.id === id)).filter(Boolean);
+    $('#inventory-count').textContent = items.length + ' ITEMS';
     if (!state.inventory.length) {
-      root.innerHTML = '<div class="empty-state"><span>◇</span><h2>ХРАНИЛИЩЕ ПУСТО</h2><p>Полученные промокоды появятся здесь.</p></div>';
+      root.innerHTML = '<div class="empty-state"><span>◇</span><h2>ХРАНИЛИЩЕ ПУСТО</h2><p>Заработай CR и обменяй их на первый промокод.</p><div class="empty-actions"><button class="btn btn-small" type="button" data-go="terminal">ОТКРЫТЬ ТЕРМИНАЛ</button><button class="btn btn-small" type="button" data-go="game">ЗАПУСТИТЬ ИГРУ</button></div></div>';
       return;
     }
-    root.innerHTML = state.inventory.map(item => {
-      const title = escapeHtml(item.name);
-      const description = escapeHtml(item.description || '');
-      const code = escapeHtml(item.code);
-      return '<article class="inventory-item"><div><h2>' + title + '</h2><p>' + description + '</p><p class="code-value">' + code + '</p></div><button class="copy-code" type="button" data-copy="' + code + '">КОПИРОВАТЬ</button></article>';
+    root.innerHTML = items.map(item => {
+      const url = safePartnerUrl(item.url);
+      return '<article class="inventory-item">' +
+        '<div class="inventory-main"><p class="eyebrow">' + escapeHtml(item.tag || 'UNLOCKED DROP') + '</p><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.desc) + '</p>' +
+        '<div class="code-frame"><span class="code-label">ВАШ ПРОМОКОД</span><strong>' + escapeHtml(item.code) + '</strong><button class="copy-code" type="button" data-copy="' + escapeHtml(item.code) + '">СКОПИРОВАТЬ КОД</button></div>' +
+        (url ? '<a class="activate-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">АКТИВИРОВАТЬ НА САЙТЕ ↗</a>' : '<span class="invalid-link">ПАРТНЁРСКАЯ ССЫЛКА НЕДОСТУПНА</span>') +
+        '</div></article>';
     }).join('');
   }
 
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  async function copyCode(code) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = code;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('Clipboard unavailable');
+      }
+      showToast('КОД СКОПИРОВАН!');
+    } catch (error) {
+      showToast('НЕ УДАЛОСЬ СКОПИРОВАТЬ — ' + code);
+    }
   }
 
   function render() {
     renderWallet();
     renderDailyBonus();
+    renderTerminal();
     renderInventory();
-    document.querySelectorAll('[data-buy]').forEach(button => {
-      const item = CATALOG.find(prize => prize.id === button.dataset.buy);
-      const owned = state.inventory.some(entry => entry.id === button.dataset.buy);
-      button.disabled = owned || !item || state.credits < item.price;
-      button.textContent = owned ? 'ПОЛУЧЕНО' : 'ПОЛУЧИТЬ';
-    });
   }
 
   function awardGameRun(floors, suggestedPayout) {
-    const payout = Math.max(10, Math.floor(Number(suggestedPayout) || Math.max(10, floors * 10)));
+    const count = Math.max(0, Math.floor(Number(floors) || 0));
+    const payout = Math.max(10, Math.floor(Number(suggestedPayout) || Math.max(10, count * 10)));
     state.credits += payout;
-    saveState();
+    if (!saveState()) return 0;
     render();
     return payout;
+  }
+
+  function handleInstallPrompt() {
+    const button = $('#install-app');
+    if (!button) return;
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      button.hidden = false;
+    });
+    button.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      installPrompt = null;
+      button.hidden = true;
+      if (choice && choice.outcome === 'accepted') showToast('CYBERPRIME УСТАНАВЛИВАЕТСЯ');
+    });
+    window.addEventListener('appinstalled', () => {
+      installPrompt = null;
+      button.hidden = true;
+      showToast('CYBERPRIME УСТАНОВЛЕНО');
+    });
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) button.hidden = true;
   }
 
   window.CyberPrimeApp = {
@@ -166,17 +279,13 @@
     const tabLink = event.target.closest('[data-tab-link]');
     const buyButton = event.target.closest('[data-buy]');
     const copyButton = event.target.closest('[data-copy]');
+    const goButton = event.target.closest('[data-go]');
     if (tabButton) navigate(tabButton.dataset.tab);
     if (tabLink) { event.preventDefault(); navigate(tabLink.dataset.tabLink); }
     if (buyButton) buyPrize(buyButton.dataset.buy);
-    if (copyButton) {
-      const code = copyButton.dataset.copy;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => showToast('ПРОМОКОД СКОПИРОВАН')).catch(() => showToast('НЕ УДАЛОСЬ СКОПИРОВАТЬ КОД'));
-      } else {
-        showToast('СКОПИРУЙТЕ КОД: ' + code);
-      }
-    }
+    if (copyButton) copyCode(copyButton.dataset.copy);
+    if (goButton) navigate(goButton.dataset.go);
+    if (event.target.closest('[data-reload-promos]')) loadPromos();
   });
 
   $('#daily-bonus').addEventListener('click', claimDailyBonus);
@@ -197,7 +306,9 @@
     lastTouchEnd = now;
   }, { passive: false });
 
+  handleInstallPrompt();
   render();
+  loadPromos();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error)));
   }
