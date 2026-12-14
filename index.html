@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07070d">
+  <meta name="description" content="CyberPrime — киберпанк-терминал с игрой, наградами и инвентарём.">
+  <title>CyberPrime // Neural Arcade</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud">
+      <a class="brand" href="#game" aria-label="CyberPrime — главная" data-tab-link="game">
+        <span class="brand-mark">C<span>P</span></span>
+        <span class="brand-name">CYBER<span>PRIME</span><small>NEURAL ARCADE / 2077</small></span>
+      </a>
+      <div class="wallet" aria-live="polite">
+        <span class="wallet-label">БАЛАНС</span>
+        <strong id="balance">50 <small>CR</small></strong>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="view active" id="view-game" aria-labelledby="game-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">СИСТЕМА / 01</p><h1 id="game-title">НЕЙРОСЕТЬ <span>ВЗЛОМАНА?</span></h1></div>
+          <span class="status"><i></i> ONLINE</span>
+        </div>
+        <div class="game-frame">
+          <canvas id="game-canvas" aria-label="Игровое поле CyberPrime"></canvas>
+          <div class="game-overlay" id="game-overlay">
+            <div class="target-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p class="eyebrow">ВХОД В ЗАЩИЩЁННЫЙ СЕКТОР</p>
+            <h2>READY TO<br><span>BREACH?</span></h2>
+            <p class="overlay-copy">Подключение к нейросети установлено.<br>Ожидание команды оператора.</p>
+            <button class="btn btn-primary" id="start-game" type="button">ЗАПУСТИТЬ ВЗЛОМ <span>↗</span></button>
+            <button class="btn btn-bonus" id="daily-bonus" type="button">ЕЖЕДНЕВНЫЙ БОНУС <b>+150 CR</b></button>
+            <p class="daily-note" id="daily-note">Бонус доступен один раз в календарный день</p>
+          </div>
+          <div class="game-live hidden" id="game-live"><span class="live-dot"></span> СИМУЛЯЦИЯ ЗАПУЩЕНА <button id="stop-game" type="button">ОСТАНОВИТЬ</button></div>
+          <div class="canvas-coordinates">SECTOR 07 / NODE 014</div>
+        </div>
+        <div class="game-footer"><span>ПРОТОКОЛ: <b>NEURAL_LINK_v1</b></span><span>ЛОКАЛЬНОЕ СОХРАНЕНИЕ <b>АКТИВНО</b></span></div>
+      </section>
+
+      <section class="view" id="view-terminal" aria-labelledby="terminal-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">МАРКЕТ / 02</p><h1 id="terminal-title">ТЕРМИНАЛ <span>ПРИЗОВ</span></h1></div>
+          <span class="status">BLACK MARKET</span>
+        </div>
+        <p class="page-intro">Обменивай накопленные кредиты на цифровые артефакты.</p>
+        <div class="prize-grid" id="prize-list">
+          <article class="prize-card">
+            <div class="prize-art art-cyan">01</div><p class="eyebrow">DIGITAL DROP</p><h2>NEON ACCESS</h2><p>Тестовый промокод для первого дропа.</p>
+            <div class="prize-buy"><strong>100 <small>CR</small></strong><button class="btn btn-small" data-buy="neon-access">ПОЛУЧИТЬ</button></div>
+          </article>
+          <article class="prize-card">
+            <div class="prize-art art-pink">02</div><p class="eyebrow">RARE ITEM</p><h2>GHOST PROTOCOL</h2><p>Редкий цифровой артефакт из терминала.</p>
+            <div class="prize-buy"><strong>250 <small>CR</small></strong><button class="btn btn-small" data-buy="ghost-protocol">ПОЛУЧИТЬ</button></div>
+          </article>
+          <article class="prize-card">
+            <div class="prize-art art-yellow">03</div><p class="eyebrow">LEGENDARY DROP</p><h2>ZERO DAY</h2><p>Легендарный промокод. Количество ограничено только балансом.</p>
+            <div class="prize-buy"><strong>500 <small>CR</small></strong><button class="btn btn-small" data-buy="zero-day">ПОЛУЧИТЬ</button></div>
+          </article>
+        </div>
+        <p class="fine-print">Демонстрационные награды. Реальные промокоды и каталог подключаются на следующем этапе.</p>
+      </section>
+
+      <section class="view" id="view-inventory" aria-labelledby="inventory-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">ЛИЧНОЕ ХРАНИЛИЩЕ / 03</p><h1 id="inventory-title">МОЙ <span>ИНВЕНТАРЬ</span></h1></div>
+          <span class="status" id="inventory-count">0 ITEMS</span>
+        </div>
+        <div class="inventory-list" id="inventory-list"><div class="empty-state"><span>◇</span><h2>ХРАНИЛИЩЕ ПУСТО</h2><p>Полученные промокоды появятся здесь.</p></div></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button class="nav-item active" type="button" data-tab="game"><span class="nav-icon">⌁</span><span>ИГРА</span></button>
+      <button class="nav-item" type="button" data-tab="terminal"><span class="nav-icon">▣</span><span>ТЕРМИНАЛ</span></button>
+      <button class="nav-item" type="button" data-tab="inventory"><span class="nav-icon">◈</span><span>ИНВЕНТАРЬ</span></button>
+    </nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
