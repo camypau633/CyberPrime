@@ -36,3 +36,59 @@ button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}but
 @media(min-width:700px){.app-shell{min-height:100dvh;border-left:1px solid rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.04)}.game-frame{height:calc(100dvh - 134px)}.hero-content{padding-top:10px}.hero-content h1{font-size:54px}.hero-copy{font-size:15px}}
 @media(max-height:700px){.game-frame{min-height:420px}.game-overlay{padding-top:18px}.hero-content h1{font-size:clamp(32px,8vw,44px)}.hero-copy{margin:8px 0 13px}.hero-stats{margin-bottom:13px;padding:10px}.btn-primary{min-height:50px}.daily-capsule{margin-top:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* Desktop: centered, phone-sized game viewport */
+@media(min-width:521px){
+  html,body{width:100%;height:100%;min-height:100dvh}
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:#030205;
+    background-image:radial-gradient(ellipse at center,rgba(75,25,112,.24) 0%,rgba(28,10,43,.12) 38%,#030205 76%);
+  }
+  .app-shell{
+    width:min(440px,100%);
+    max-width:440px;
+    height:92dvh;
+    min-height:0;
+    margin:auto;
+    padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));
+    border:1px solid rgba(168,85,247,.4);
+    border-radius:28px;
+    box-shadow:0 0 60px rgba(147,51,234,.25);
+    background:#090713;
+    isolation:isolate;
+  }
+  .main-content{min-height:0;overflow:hidden}
+  #view-game{height:100%;min-height:0}
+  .game-frame{
+    height:100%;
+    min-height:0;
+    max-height:100%;
+  }
+  .bottom-nav{
+    position:absolute;
+    left:0;
+    bottom:0;
+    transform:none;
+    width:100%;
+    max-width:none;
+    border-radius:0 0 27px 27px;
+  }
+  .toast{position:absolute}
+}
+@media(max-width:520px){
+  .app-shell{
+    width:100%;
+    max-width:none;
+    height:100dvh;
+    min-height:100dvh;
+    margin:0;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+}
