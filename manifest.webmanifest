@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "CyberPrime — Neural Arcade",
+  "short_name": "CyberPrime",
+  "description": "Киберпанк-терминал с игрой, наградами и инвентарём.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07070d",
+  "theme_color": "#07070d",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
