@@ -36,3 +36,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--yellow);outline-off
 .toast{position:fixed;z-index:20;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:calc(100% - 32px);padding:11px 16px;background:#111b26;border:1px solid var(--cyan);color:#eafcff;font:600 12px var(--font-head);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:700px){.app-shell{padding-left:28px;padding-right:28px}.main-content{padding-top:32px}.game-frame{height:min(68dvh,680px)}.bottom-nav{padding-left:28px;padding-right:28px}.nav-item{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Neon Tower game HUD and round summary */
+.stack-hud{position:absolute;z-index:2;inset:0;pointer-events:none}
+.stack-score{position:absolute;top:17px;left:17px;display:flex;flex-direction:column;text-shadow:0 0 16px rgba(0,243,255,.55)}
+.stack-score small,.result-stats small{color:#8ea2b6;font:600 9px var(--font-head);letter-spacing:2px}
+.stack-score strong{color:var(--cyan);font:800 clamp(32px,8vw,48px)/1.1 var(--font-head);text-shadow:0 0 18px rgba(0,243,255,.6)}
+.stack-combo{position:absolute;top:25px;right:17px;color:var(--yellow);font:800 clamp(16px,4vw,23px) var(--font-head);text-shadow:0 0 18px rgba(252,238,10,.75)}
+.stack-combo.combo-pop{animation:comboPop .42s ease}
+@keyframes comboPop{0%{transform:scale(.5);opacity:0}55%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.stack-hint{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:rgba(0,243,255,.6);font:600 9px var(--font-head);letter-spacing:1.6px}
+.game-result{position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(5,7,15,.88);backdrop-filter:blur(8px)}
+.game-result h2{margin:12px 0 24px;font:800 clamp(25px,7vw,39px) var(--font-head);text-shadow:0 0 20px rgba(255,0,85,.25)}
+.game-result h2 span{color:var(--pink)}
+.result-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,310px);margin-bottom:25px}
+.result-stats>div{padding:14px 8px;border:1px solid rgba(0,243,255,.24);background:rgba(0,243,255,.045)}
+.result-stats strong{display:block;margin-top:8px;color:var(--cyan);font:800 clamp(20px,6vw,29px) var(--font-head);text-shadow:0 0 12px rgba(0,243,255,.35)}
+.game-result .btn{width:min(100%,310px)}
+.game-result .btn-bonus{margin-top:10px}
