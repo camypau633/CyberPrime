@@ -13,8 +13,6 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = loadState();
   let toastTimer;
-  let animationFrame = 0;
-  let simulationStarted = false;
 
   function localDateKey(date = new Date()) {
     const year = date.getFullYear();
@@ -93,7 +91,7 @@
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + tab));
     document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
     if (tab === 'inventory') renderInventory();
-    if (tab === 'game') resizeCanvas();
+    if (tab === 'game' && window.CyberPrimeGame) window.CyberPrimeGame.resize();
   }
 
   function buyPrize(id) {
@@ -145,81 +143,20 @@
     });
   }
 
-  // Canvas scaffold: lightweight animated cyber-grid, ready to be replaced by the game engine.
-  function resizeCanvas() {
-    const canvas = $('#game-canvas');
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    const context = canvas.getContext('2d');
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawCanvas();
+  function awardGameRun(floors, suggestedPayout) {
+    const payout = Math.max(10, Math.floor(Number(suggestedPayout) || Math.max(10, floors * 10)));
+    state.credits += payout;
+    saveState();
+    render();
+    return payout;
   }
 
-  function drawCanvas() {
-    const canvas = $('#game-canvas');
-    if (!canvas) return;
-    const context = canvas.getContext('2d');
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    if (!width || !height) return;
-    context.clearRect(0, 0, width, height);
-    const horizon = height * 0.52;
-    const offset = (Date.now() / 55) % 34;
-    context.strokeStyle = 'rgba(0,243,255,0.12)';
-    context.lineWidth = 1;
-    for (let x = -width; x <= width * 2; x += 34) {
-      context.beginPath();
-      context.moveTo(width / 2 + (x - width / 2) * 0.12, horizon);
-      context.lineTo(x, height);
-      context.stroke();
-    }
-    for (let y = horizon + offset; y < height; y += 25) {
-      context.beginPath();
-      context.moveTo(0, y);
-      context.lineTo(width, y);
-      context.stroke();
-    }
-    const glow = context.createRadialGradient(width / 2, horizon, 0, width / 2, horizon, width * .7);
-    glow.addColorStop(0, 'rgba(0,243,255,0.10)');
-    glow.addColorStop(1, 'rgba(0,243,255,0)');
-    context.fillStyle = glow;
-    context.fillRect(0, 0, width, height);
-    if (simulationStarted) {
-      context.fillStyle = 'rgba(0,243,255,.8)';
-      context.font = '11px monospace';
-      context.fillText('> HANDSHAKE ESTABLISHED', 18, 30);
-      context.fillStyle = 'rgba(255,0,85,.8)';
-      context.fillText('> SIMULATION RUNNING', 18, 48);
-    }
-  }
-
-  function animateCanvas() {
-    drawCanvas();
-    animationFrame = window.requestAnimationFrame(animateCanvas);
-  }
-
-  function startSimulation() {
-    if (simulationStarted) return;
-    simulationStarted = true;
-    $('#game-overlay').classList.add('hidden');
-    $('#game-live').classList.remove('hidden');
-    if (!animationFrame) animateCanvas();
-    showToast('СОЕДИНЕНИЕ УСТАНОВЛЕНО');
-  }
-
-  function stopSimulation() {
-    simulationStarted = false;
-    if (animationFrame) window.cancelAnimationFrame(animationFrame);
-    animationFrame = 0;
-    $('#game-live').classList.add('hidden');
-    $('#game-overlay').classList.remove('hidden');
-    drawCanvas();
-    showToast('СИМУЛЯЦИЯ ОСТАНОВЛЕНА');
-  }
+  window.CyberPrimeApp = {
+    navigate,
+    showToast,
+    awardGameRun,
+    getBalance: () => state.credits
+  };
 
   document.addEventListener('click', event => {
     const tabButton = event.target.closest('[data-tab]');
@@ -240,9 +177,6 @@
   });
 
   $('#daily-bonus').addEventListener('click', claimDailyBonus);
-  $('#start-game').addEventListener('click', startSimulation);
-  $('#stop-game').addEventListener('click', stopSimulation);
-  window.addEventListener('resize', resizeCanvas);
   window.addEventListener('storage', event => {
     if (event.key === STORAGE_KEY) {
       const updated = loadState();
@@ -253,7 +187,6 @@
     }
   });
 
-  // Avoid the legacy double-tap zoom gesture on mobile without blocking normal scrolling.
   let lastTouchEnd = 0;
   document.addEventListener('touchend', event => {
     const now = Date.now();
@@ -262,10 +195,6 @@
   }, { passive: false });
 
   render();
-  resizeCanvas();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) drawCanvas();
-  else animateCanvas();
-
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error)));
   }
