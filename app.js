@@ -183,7 +183,7 @@
   function saveNickname() {
     const field = $('#player-nickname');
     if (!field) return;
-    const value = field.value.trim().replace(/\\s+/g, ' ').slice(0, 20);
+    const value = field.value.trim().replace(/\s+/g, ' ').slice(0, 20);
     if (!value) { field.value = state.nickname; showToast('ВВЕДИ НИКНЕЙМ'); return; }
     const previous = state.nickname;
     state.nickname = value;
