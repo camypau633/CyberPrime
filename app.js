@@ -10,6 +10,62 @@
   let promosLoaded = false;
   let toastTimer;
   let installPrompt = null;
+  const MUSIC_KEY = 'cyberprime.music.enabled.v1';
+  let musicEnabled = localStorage.getItem(MUSIC_KEY) !== '0';
+  let musicContext = null, musicMaster = null, musicTimer = null, musicNextBeat = 0, musicBeat = 0;
+  const musicNote = midi => 440 * Math.pow(2, (midi - 69) / 12);
+  function scheduleMusicBeat() {
+    if (!musicContext || !musicMaster) return;
+    const ctx = musicContext, t = musicNextBeat, beatLength = 60 / 82;
+    const step = musicBeat % 16, bar = Math.floor(musicBeat / 16) % 4;
+    const roots = [38, 34, 41, 36], root = roots[bar];
+    const chordTones = [[0,7,10,14],[0,4,7,11],[0,4,7,14],[0,7,14,17]][bar];
+    if (step === 0) chordTones.forEach((interval,index) => {
+      const osc=ctx.createOscillator(), gain=ctx.createGain(), filter=ctx.createBiquadFilter();
+      osc.type=index===0?'triangle':'sine'; osc.frequency.setValueAtTime(musicNote(root+12+interval),t);
+      filter.type='lowpass'; filter.frequency.setValueAtTime(1250,t);
+      gain.gain.setValueAtTime(0.0001,t); gain.gain.linearRampToValueAtTime(index===0?0.045:0.026,t+0.65);
+      gain.gain.setValueAtTime(index===0?0.045:0.026,t+beatLength*2.8); gain.gain.exponentialRampToValueAtTime(0.0001,t+beatLength*3.9);
+      osc.connect(filter); filter.connect(gain); gain.connect(musicMaster); osc.start(t); osc.stop(t+beatLength*4);
+    });
+    if (step % 4 === 0) {
+      const bass=ctx.createOscillator(), gain=ctx.createGain(); bass.type='sine'; bass.frequency.setValueAtTime(musicNote(root),t);
+      gain.gain.setValueAtTime(0.0001,t); gain.gain.linearRampToValueAtTime(0.12,t+0.035); gain.gain.exponentialRampToValueAtTime(0.0001,t+0.48);
+      bass.connect(gain); gain.connect(musicMaster); bass.start(t); bass.stop(t+0.5);
+    }
+    if (step % 2 === 0) {
+      const arp=[root+24,root+31,root+36,root+28][(musicBeat/2)%4|0];
+      const osc=ctx.createOscillator(), gain=ctx.createGain(), filter=ctx.createBiquadFilter();
+      osc.type='sine'; osc.frequency.setValueAtTime(musicNote(arp),t); filter.type='lowpass'; filter.frequency.setValueAtTime(2100,t);
+      gain.gain.setValueAtTime(0.0001,t); gain.gain.linearRampToValueAtTime(0.055,t+0.025); gain.gain.exponentialRampToValueAtTime(0.0001,t+0.34);
+      osc.connect(filter); filter.connect(gain); gain.connect(musicMaster); osc.start(t); osc.stop(t+0.36);
+    }
+    musicBeat++; musicNextBeat += beatLength;
+  }
+  async function startBackgroundMusic() {
+    if (!musicEnabled) return; const AudioCtor=window.AudioContext||window.webkitAudioContext; if(!AudioCtor)return;
+    try {
+      if(!musicContext){musicContext=new AudioCtor();musicMaster=musicContext.createGain();musicMaster.gain.value=0;musicMaster.connect(musicContext.destination);}
+      if(musicContext.state==='suspended') await musicContext.resume();
+      musicMaster.gain.cancelScheduledValues(musicContext.currentTime); musicMaster.gain.setTargetAtTime(0.10,musicContext.currentTime,1.1);
+      if(musicTimer)return; musicNextBeat=musicContext.currentTime+0.12; musicBeat=0;
+      musicTimer=window.setInterval(()=>{if(!musicContext||musicContext.state!=='running')return;while(musicNextBeat<musicContext.currentTime+0.18)scheduleMusicBeat();},80);
+    } catch(error){console.warn('CyberPrime: фоновая музыка недоступна.',error);}
+  }
+  function stopBackgroundMusic(){
+    if(musicTimer)window.clearInterval(musicTimer);musicTimer=null;
+    if(musicContext&&musicMaster){musicMaster.gain.cancelScheduledValues(musicContext.currentTime);musicMaster.gain.setTargetAtTime(0,musicContext.currentTime,0.18);}
+  }
+  function renderMusicButton(){
+    const button=$('#music-toggle');if(!button)return;button.textContent=musicEnabled?'♫':'♪';
+    button.setAttribute('aria-pressed',musicEnabled?'true':'false');
+    button.setAttribute('aria-label',musicEnabled?'Выключить фоновую музыку':'Включить фоновую музыку');
+    button.title=musicEnabled?'Фоновая музыка включена':'Фоновая музыка выключена';button.classList.toggle('music-off',!musicEnabled);
+  }
+  function toggleBackgroundMusic(){
+    musicEnabled=!musicEnabled;try{localStorage.setItem(MUSIC_KEY,musicEnabled?'1':'0');}catch(_){}
+    renderMusicButton();if(musicEnabled)startBackgroundMusic();else stopBackgroundMusic();
+  }
 
   function localDateKey(date = new Date()) {
     const year = date.getFullYear();
