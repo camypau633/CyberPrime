@@ -1,11 +1,12 @@
 'use strict';
 
-const CACHE_NAME = 'cyberprime-static-v12';
+const CACHE_NAME = 'cyberprime-static-v13';
 const APP_SHELL = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './music.js',
   './game.js',
   './manifest.json',
   './assets/icon.svg'

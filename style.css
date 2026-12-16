@@ -168,3 +168,28 @@ button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}but
     overflow:visible;
   }
 }
+
+/* Background music control — separate from in-game sound effects. */
+.music-toggle{
+  flex:0 0 auto;
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:1px solid rgba(192,132,252,.42);
+  border-radius:50%;
+  background:rgba(168,85,247,.16);
+  color:#fff;
+  font-size:19px;
+  line-height:1;
+  box-shadow:0 0 16px rgba(168,85,247,.16);
+  transition:background .2s,border-color .2s,opacity .2s;
+}
+.music-toggle.music-off{
+  color:#a9a2bb;
+  border-color:rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);
+  box-shadow:none;
+}
+.music-toggle:active{transform:scale(.94)}

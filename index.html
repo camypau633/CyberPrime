@@ -13,12 +13,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="game.js" defer></script>
+  <script src="music.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="hud">
       <a class="brand" href="#game" aria-label="Cyber Prime — главная" data-tab-link="game"><span class="brand-mark">CP</span></a>
+      <button class="music-toggle" id="music-toggle" type="button" aria-label="Выключить музыку" aria-pressed="true" title="Фоновая музыка"><span aria-hidden="true">♫</span></button>
       <div class="wallet" aria-live="polite"><span class="wallet-label">БАЛАНС</span><strong id="balance">50 <small>КР.</small></strong></div>
       <button class="install-cta" id="install-app" type="button" hidden>Установить</button>
     </header>
