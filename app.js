@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = 'cyberprime.save.v1';
   const BACKUP_KEY = 'cyberprime.save.guard.v1';
-  const STARTING_CREDITS = 25;
+  const STARTING_CREDITS = 9999;
   const DAILY_COOLDOWN_MS = 20 * 60 * 60 * 1000;
   const DAILY_REWARD = 20;
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -39,6 +39,7 @@
       playerId: typeof saved.playerId === 'string' && /^CP-[A-F0-9]{16}$/.test(saved.playerId) ? saved.playerId : createPlayerId(),
       nickname: typeof saved.nickname === 'string' && saved.nickname.trim() ? saved.nickname.trim().slice(0, 20) : 'Игрок',
       revision: Number.isSafeInteger(saved.revision) && saved.revision >= 0 ? saved.revision : 0,
+      testBalanceReset: saved.testBalanceReset === 1 ? 1 : 0,
       credits: Math.floor(credits),
       lastDailyBonus: typeof saved.lastDailyBonus === 'string' ? saved.lastDailyBonus : null,
       lastDailyBonusAt: Number.isFinite(saved.lastDailyBonusAt) && saved.lastDailyBonusAt > 0 ? saved.lastDailyBonusAt : null,
@@ -79,7 +80,9 @@
       } else {
         saved = primary || backup;
       }
-      if (!saved) saved = { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
+      if (!saved) saved = { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, testBalanceReset: 1, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
+      // Temporary test rollout: grant 9,999 credits once to every existing local profile.
+      if (saved.testBalanceReset !== 1) { saved.credits = 9999; saved.testBalanceReset = 1; }
       // Keep a second local copy. This catches casual edits or corruption of just one save key.
       const snapshot = JSON.stringify(saved);
       localStorage.setItem(STORAGE_KEY, snapshot);
@@ -87,7 +90,7 @@
       return saved;
     } catch (error) {
       console.warn('CyberPrime: не удалось прочитать сохранение.', error);
-      return { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
+      return { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, testBalanceReset: 1, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
     }
   }
 
