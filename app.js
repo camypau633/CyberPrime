@@ -88,6 +88,11 @@
     }
   }
 
+  function refreshState() {
+    const latest = loadState();
+    Object.assign(state, latest);
+  }
+
   function showToast(message) {
     const toast = $('#toast');
     if (!toast) return;
@@ -156,6 +161,9 @@
   }
 
   function claimDailyBonus() {
+    refreshState();
+    const previousDate = state.lastDailyBonus;
+    const previousClaimAt = state.lastDailyBonusAt;
     const now = Date.now();
     if (state.lastDailyBonus === localDateKey()) {
       showToast('ЕЖЕДНЕВНЫЙ БОНУС УЖЕ ПОЛУЧЕН');
@@ -170,8 +178,8 @@
     state.lastDailyBonusAt = now;
     if (!saveState()) {
       state.credits -= DAILY_REWARD;
-      state.lastDailyBonus = null;
-      state.lastDailyBonusAt = null;
+      state.lastDailyBonus = previousDate;
+      state.lastDailyBonusAt = previousClaimAt;
       return;
     }
     render();
@@ -213,6 +221,7 @@
   }
 
   function buyPrize(id) {
+    refreshState();
     const prize = promos.find(item => item.id === id);
     if (!prize) return;
     if (state.inventory.includes(id)) {
@@ -313,6 +322,7 @@
   }
 
   function awardGameRun(floors, suggestedPayout, runId, chipEarned) {
+    refreshState();
     const game = window.CyberPrimeGame;
     const count = Math.floor(Number(floors));
     // Accept a reward only from the currently completed game state, not from an arbitrary console call.
