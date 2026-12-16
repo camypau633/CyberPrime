@@ -32,7 +32,13 @@
       inventory: Array.isArray(saved.inventory)
         ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string' && id.length <= 160))].slice(0, 500)
         : [],
-      paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string' && id.length <= 160))].slice(-500) : []
+      paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string' && id.length <= 160))].slice(-500) : [],
+      cosmeticsOwned: Array.isArray(saved.cosmeticsOwned) ? [...new Set(saved.cosmeticsOwned.filter(id => typeof id === 'string' && id.length <= 80))] : ['avatar-default','tower-purple','scene-night'],
+      cosmeticsEquipped: saved.cosmeticsEquipped && typeof saved.cosmeticsEquipped === 'object' ? {
+        avatar: typeof saved.cosmeticsEquipped.avatar === 'string' ? saved.cosmeticsEquipped.avatar : 'avatar-default',
+        tower: typeof saved.cosmeticsEquipped.tower === 'string' ? saved.cosmeticsEquipped.tower : 'tower-purple',
+        scene: typeof saved.cosmeticsEquipped.scene === 'string' ? saved.cosmeticsEquipped.scene : 'scene-night'
+      } : { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' }
     };
   }
 
@@ -195,8 +201,57 @@
     showToast('+20 КР. ДОБАВЛЕНО НА СЧЁТ');
   }
 
-  // Horizontal swipe navigation between the three main mobile tabs.
-  const tabOrder = ['game', 'terminal', 'inventory'];
+
+  const cosmetics = [
+    {id:'avatar-default',type:'avatar',name:'Неоновый новичок',icon:'👾',cost:0,desc:'Стартовый аватар'},
+    {id:'avatar-fox',type:'avatar',name:'Кибер-лис',icon:'🦊',cost:45,desc:'Хитрый цифровой спутник'},
+    {id:'avatar-robot',type:'avatar',name:'Робот',icon:'🤖',cost:75,desc:'Стальной характер'},
+    {id:'avatar-alien',type:'avatar',name:'Инопланетянин',icon:'👽',cost:110,desc:'Гость из другой галактики'},
+    {id:'avatar-ninja',type:'avatar',name:'Неон-ниндзя',icon:'🥷',cost:160,desc:'Тень ночного города'},
+    {id:'tower-purple',type:'tower',name:'Фиолетовый неон',icon:'🟣',hue:284,cost:0,desc:'Классический стиль башни'},
+    {id:'tower-cyan',type:'tower',name:'Кибер-циан',icon:'🔵',hue:190,cost:60,desc:'Холодное голубое свечение'},
+    {id:'tower-pink',type:'tower',name:'Розовый импульс',icon:'💗',hue:326,cost:85,desc:'Яркий розовый неон'},
+    {id:'tower-gold',type:'tower',name:'Золотой протокол',icon:'🟡',hue:45,cost:130,desc:'Премиальный золотой цвет'},
+    {id:'scene-night',type:'scene',name:'Ночной мегаполис',icon:'🌃',cost:0,desc:'Стартовый ночной город'},
+    {id:'scene-aurora',type:'scene',name:'Полярное сияние',icon:'🌌',cost:90,desc:'Холодная космическая атмосфера'},
+    {id:'scene-sunset',type:'scene',name:'Неоновый закат',icon:'🌇',cost:120,desc:'Тёплые оттенки заката'}
+  ];
+  const cosmeticDefaults = {avatar:'avatar-default',tower:'tower-purple',scene:'scene-night'};
+  function equippedItem(type) {
+    return cosmetics.find(item => item.id === state.cosmeticsEquipped[type]) || cosmetics.find(item => item.id === cosmeticDefaults[type]);
+  }
+  function renderCustomization() {
+    const root=$('#customize-list'); if(!root)return;
+    $('#customize-balance').textContent=state.credits.toLocaleString('ru-RU')+' КР.';
+    const avatar=equippedItem('avatar'),tower=equippedItem('tower'),scene=equippedItem('scene');
+    $('#player-avatar').textContent=avatar.icon;
+    $('#custom-preview-avatar').textContent=avatar.icon;
+    $('#custom-preview-name').textContent=avatar.name;
+    $('#custom-preview-theme').textContent=tower.name+' · '+scene.name;
+    $('#custom-preview-tower').style.color='hsl('+(tower.hue||284)+' 100% 70%)';
+    const groups=[['avatar','АВАТАРЫ'],['tower','ЦВЕТ БАШНИ'],['scene','ИГРОВОЙ ФОН']];
+    root.innerHTML=groups.map(([type,title])=>'<section class="cosmetic-section"><h2>'+title+'</h2><div class="cosmetic-grid">'+cosmetics.filter(item=>item.type===type).map(item=>{
+      const owned=state.cosmeticsOwned.includes(item.id),active=state.cosmeticsEquipped[type]===item.id;
+      const action=active?'ИСПОЛЬЗУЕТСЯ':owned?'ВЫБРАТЬ':item.cost.toLocaleString('ru-RU')+' КР.';
+      return '<article class="cosmetic-card '+(active?'is-equipped':'')+'"><div class="cosmetic-art">'+item.icon+'</div><h3>'+item.name+'</h3><p>'+item.desc+'</p><button class="btn btn-small" type="button" data-cosmetic="'+item.id+'" '+(active?'disabled':'')+'>'+action+'</button></article>';
+    }).join('')+'</div></section>').join('');
+  }
+  function useCosmetic(id) {
+    refreshState();
+    const item=cosmetics.find(entry=>entry.id===id); if(!item)return;
+    const type=item.type,owned=state.cosmeticsOwned.includes(id);
+    if(!owned&&state.credits<item.cost){showToast('НЕ ХВАТАЕТ '+(item.cost-state.credits)+' КР.');return;}
+    const previous={credits:state.credits,owned:state.cosmeticsOwned.slice(),equipped:{...state.cosmeticsEquipped}};
+    if(!owned){state.credits-=item.cost;state.cosmeticsOwned.push(id);}
+    state.cosmeticsEquipped[type]=id;
+    if(!saveState()){state.credits=previous.credits;state.cosmeticsOwned=previous.owned;state.cosmeticsEquipped=previous.equipped;return;}
+    render();renderCustomization();
+    if(window.CyberPrimeGame)window.CyberPrimeGame.draw();
+    showToast(owned?'ОБРАЗ ОБНОВЛЁН':'ПОКУПКА СОХРАНЕНА — '+item.name);
+  }
+
+  // Horizontal swipe navigation between the four main mobile tabs.
+  const tabOrder = ['game', 'terminal', 'customize', 'inventory'];
   const mainContent = $('.main-content');
   let tabSwipeStart = null;
   if (mainContent) {
@@ -223,7 +278,7 @@
   }
 
   function navigate(tab) {
-    if (!['game', 'terminal', 'inventory'].includes(tab)) return;
+    if (!['game', 'terminal', 'customize', 'inventory'].includes(tab)) return;
     const views = [...document.querySelectorAll('.view')];
     const currentView = $('.view.active');
     const currentIndex = currentView ? tabOrder.indexOf(currentView.id.replace('view-', '')) : -1;
@@ -239,6 +294,7 @@
     document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
     if (tab === 'terminal') renderTerminal();
     if (tab === 'inventory') renderInventory();
+    if (tab === 'customize') renderCustomization();
     if (tab === 'game' && window.CyberPrimeGame) window.CyberPrimeGame.resize();
   }
 
@@ -366,6 +422,7 @@
     renderDailyBonus();
     renderTerminal();
     renderInventory();
+    renderCustomization();
   }
 
   function awardGameRun(floors, suggestedPayout, runId, chipEarned) {
@@ -419,7 +476,8 @@
   window.CyberPrimeApp = {
     navigate,
     showToast,
-    getBalance: () => state.credits
+    getBalance: () => state.credits,
+    getCustomization: () => ({ tower: equippedItem('tower'), scene: equippedItem('scene') })
   };
   if (window.CyberPrimeGame) {
     window.CyberPrimeGame.onGameOver = (floors, payout, runId, chipEarned) => awardGameRun(floors, payout, runId, chipEarned);
@@ -431,11 +489,13 @@
     const buyButton = event.target.closest('[data-buy]');
     const copyButton = event.target.closest('[data-copy]');
     const goButton = event.target.closest('[data-go]');
+    const cosmeticButton = event.target.closest('[data-cosmetic]');
     if (tabButton) navigate(tabButton.dataset.tab);
     if (tabLink) { event.preventDefault(); navigate(tabLink.dataset.tabLink); }
     if (buyButton) buyPrize(buyButton.dataset.buy);
     if (copyButton) copyCode(copyButton.dataset.copy);
     if (goButton) navigate(goButton.dataset.go);
+    if (cosmeticButton) useCosmetic(cosmeticButton.dataset.cosmetic);
     if (event.target.closest('[data-reload-promos]')) loadPromos();
   });
 
@@ -449,6 +509,8 @@
       state.paidRuns = updated.paidRuns;
       state.lastDailyBonusAt = updated.lastDailyBonusAt;
       state.revision = updated.revision;
+      state.cosmeticsOwned = updated.cosmeticsOwned;
+      state.cosmeticsEquipped = updated.cosmeticsEquipped;
       render();
     }
   });
