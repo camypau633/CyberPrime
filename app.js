@@ -19,12 +19,25 @@
     return year + '-' + month + '-' + day;
   }
 
+  function createPlayerId() {
+    try {
+      const bytes = new Uint8Array(8);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      return 'CP-' + Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('').toUpperCase();
+    } catch (_) {
+      return 'CP-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 8).toUpperCase();
+    }
+  }
+
   function normalizeState(saved) {
     if (!saved || typeof saved !== 'object') return null;
     const credits = Number(saved.credits);
     if (!Number.isFinite(credits) || credits < 0 || credits > 100000000) return null;
     return {
       version: 3,
+      playerId: typeof saved.playerId === 'string' && /^CP-[A-F0-9]{16}$/.test(saved.playerId) ? saved.playerId : createPlayerId(),
+      nickname: typeof saved.nickname === 'string' && saved.nickname.trim() ? saved.nickname.trim().slice(0, 20) : 'Игрок',
       revision: Number.isSafeInteger(saved.revision) && saved.revision >= 0 ? saved.revision : 0,
       credits: Math.floor(credits),
       lastDailyBonus: typeof saved.lastDailyBonus === 'string' ? saved.lastDailyBonus : null,
@@ -66,7 +79,7 @@
       } else {
         saved = primary || backup;
       }
-      if (!saved) saved = { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
+      if (!saved) saved = { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
       // Keep a second local copy. This catches casual edits or corruption of just one save key.
       const snapshot = JSON.stringify(saved);
       localStorage.setItem(STORAGE_KEY, snapshot);
@@ -74,7 +87,7 @@
       return saved;
     } catch (error) {
       console.warn('CyberPrime: не удалось прочитать сохранение.', error);
-      return { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
+      return { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
     }
   }
 
@@ -156,6 +169,27 @@
       promosLoaded = false;
       if (root) root.innerHTML = '<div class="empty-state"><span>⚠</span><h2>КАТАЛОГ НЕДОСТУПЕН</h2><p>Не удалось загрузить promos.json. Проверьте файл и подключение.</p><button class="btn btn-small" type="button" data-reload-promos>ПОВТОРИТЬ</button></div>';
     }
+  }
+
+  function renderPlayerProfile() {
+    const id = $('#player-id');
+    const nickname = $('#player-nickname');
+    if (id) id.textContent = state.playerId;
+    if (nickname && document.activeElement !== nickname) nickname.value = state.nickname;
+    const label = $('#player-name-label');
+    if (label) label.textContent = state.nickname;
+  }
+
+  function saveNickname() {
+    const field = $('#player-nickname');
+    if (!field) return;
+    const value = field.value.trim().replace(/\\s+/g, ' ').slice(0, 20);
+    if (!value) { field.value = state.nickname; showToast('ВВЕДИ НИКНЕЙМ'); return; }
+    const previous = state.nickname;
+    state.nickname = value;
+    if (!saveState()) { state.nickname = previous; return; }
+    renderPlayerProfile();
+    showToast('НИКНЕЙМ СОХРАНЁН');
   }
 
   function renderWallet() {
@@ -338,6 +372,8 @@
     // If browser storage rejects the write, neither credits nor inventory changes.
     const nextState = {
       version: 3,
+      playerId: state.playerId,
+      nickname: state.nickname,
       revision: state.revision + 1,
       credits: state.credits - prize.cost,
       lastDailyBonus: state.lastDailyBonus,
@@ -419,6 +455,7 @@
 
   function render() {
     renderWallet();
+    renderPlayerProfile();
     renderDailyBonus();
     renderTerminal();
     renderInventory();
@@ -500,9 +537,27 @@
   });
 
   $('#daily-bonus').addEventListener('click', claimDailyBonus);
+  const saveNicknameButton = $('#save-player-nickname');
+  if (saveNicknameButton) saveNicknameButton.addEventListener('click', saveNickname);
+  const nicknameInput = $('#player-nickname');
+  if (nicknameInput) nicknameInput.addEventListener('keydown', event => { if (event.key === 'Enter') saveNickname(); });
+  const copyPlayerId = $('#copy-player-id');
+  if (copyPlayerId) copyPlayerId.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(state.playerId);
+      else {
+        const field = document.createElement('textarea'); field.value = state.playerId;
+        field.style.position = 'fixed'; field.style.opacity = '0'; document.body.appendChild(field);
+        field.select(); const ok = document.execCommand('copy'); field.remove(); if (!ok) throw new Error('copy failed');
+      }
+      showToast('ID СКОПИРОВАН');
+    } catch (_) { showToast('ТВОЙ ID: ' + state.playerId); }
+  });
   window.addEventListener('storage', event => {
     if (event.key === STORAGE_KEY) {
       const updated = loadState();
+      state.playerId = updated.playerId;
+      state.nickname = updated.nickname;
       state.credits = updated.credits;
       state.lastDailyBonus = updated.lastDailyBonus;
       state.inventory = updated.inventory;
