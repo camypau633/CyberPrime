@@ -2,7 +2,9 @@
   'use strict';
 
   const STORAGE_KEY = 'cyberprime.save.v1';
+  const BACKUP_KEY = 'cyberprime.save.guard.v1';
   const STARTING_CREDITS = 25;
+  const DAILY_COOLDOWN_MS = 20 * 60 * 60 * 1000;
   const DAILY_REWARD = 20;
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = loadState();
@@ -17,36 +19,69 @@
     return year + '-' + month + '-' + day;
   }
 
+  function normalizeState(saved) {
+    if (!saved || typeof saved !== 'object') return null;
+    const credits = Number(saved.credits);
+    if (!Number.isFinite(credits) || credits < 0 || credits > 100000000) return null;
+    return {
+      version: 3,
+      revision: Number.isSafeInteger(saved.revision) && saved.revision >= 0 ? saved.revision : 0,
+      credits: Math.floor(credits),
+      lastDailyBonus: typeof saved.lastDailyBonus === 'string' ? saved.lastDailyBonus : null,
+      lastDailyBonusAt: Number.isFinite(saved.lastDailyBonusAt) && saved.lastDailyBonusAt > 0 ? saved.lastDailyBonusAt : null,
+      inventory: Array.isArray(saved.inventory)
+        ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string' && id.length <= 160))].slice(0, 500)
+        : [],
+      paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string' && id.length <= 160))].slice(-500) : []
+    };
+  }
+
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const fresh = { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [], paidRuns: [] };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-        return fresh;
+      const primaryRaw = localStorage.getItem(STORAGE_KEY);
+      const backupRaw = localStorage.getItem(BACKUP_KEY);
+      const primary = primaryRaw ? normalizeState(JSON.parse(primaryRaw)) : null;
+      const backup = backupRaw ? normalizeState(JSON.parse(backupRaw)) : null;
+      let saved = null;
+      if (primary && backup) {
+        if (primary.revision !== backup.revision) saved = primary.revision > backup.revision ? primary : backup;
+        else saved = JSON.stringify(primary) === JSON.stringify(backup) ? primary : backup;
+      } else {
+        saved = primary || backup;
       }
-      const saved = JSON.parse(raw);
-      return {
-        version: 2,
-        credits: Number.isFinite(saved.credits) && saved.credits >= 0 ? Math.floor(saved.credits) : STARTING_CREDITS,
-        lastDailyBonus: typeof saved.lastDailyBonus === 'string' ? saved.lastDailyBonus : null,
-        // Earlier versions stored full promo objects. Keep only their stable IDs.
-        inventory: Array.isArray(saved.inventory)
-          ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string'))]
-          : [],
-        paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string'))].slice(-100) : []
-      };
+      if (!saved) saved = { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [] };
+      // Keep a second local copy. This catches casual edits or corruption of just one save key.
+      const snapshot = JSON.stringify(saved);
+      localStorage.setItem(STORAGE_KEY, snapshot);
+      localStorage.setItem(BACKUP_KEY, snapshot);
+      return saved;
     } catch (error) {
       console.warn('CyberPrime: не удалось прочитать сохранение.', error);
-      return { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [], paidRuns: [] };
+      return { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [] };
     }
   }
 
   function saveState() {
+    const previousRevision = state.revision;
+    const previousPrimary = localStorage.getItem(STORAGE_KEY);
+    const previousBackup = localStorage.getItem(BACKUP_KEY);
+    state.version = 3;
+    state.revision = previousRevision + 1;
+    const snapshot = JSON.stringify(state);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(BACKUP_KEY, snapshot);
+      localStorage.setItem(STORAGE_KEY, snapshot);
       return true;
     } catch (error) {
+      state.revision = previousRevision;
+      try {
+        if (previousBackup === null) localStorage.removeItem(BACKUP_KEY);
+        else localStorage.setItem(BACKUP_KEY, previousBackup);
+        if (previousPrimary === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousPrimary);
+      } catch (rollbackError) {
+        console.error('CyberPrime: не удалось восстановить сохранение.', rollbackError);
+      }
       console.error('CyberPrime: не удалось сохранить прогресс.', error);
       showToast('ОШИБКА СОХРАНЕНИЯ — ПРОВЕРЬТЕ ПАМЯТЬ БРАУЗЕРА');
       return false;
@@ -105,22 +140,40 @@
     $('#balance').innerHTML = state.credits.toLocaleString('ru-RU') + ' <small>КР.</small>';
   }
 
+  function dailyBonusWait(now = Date.now()) {
+    if (!state.lastDailyBonusAt) return 0;
+    return Math.max(0, DAILY_COOLDOWN_MS - (now - state.lastDailyBonusAt));
+  }
+
   function renderDailyBonus() {
-    const available = state.lastDailyBonus !== localDateKey();
+    const sameDay = state.lastDailyBonus === localDateKey();
+    const wait = dailyBonusWait();
+    const available = !sameDay && wait === 0;
     const button = $('#daily-bonus');
     button.disabled = !available;
-    button.textContent = available ? '🎁 +20 CR ежедневно' : '✓ Бонус получен сегодня';
-    $('#daily-note').textContent = available ? 'Забирай бонус каждый день' : 'Новая награда будет доступна завтра';
+    button.textContent = available ? '🎁 +20 CR ежедневно' : sameDay ? '✓ Бонус получен сегодня' : '🔒 Бонус пока недоступен';
+    $('#daily-note').textContent = available ? 'Забирай бонус каждый день' : sameDay ? 'Новая награда будет доступна завтра' : 'Между бонусами должно пройти не менее 20 часов';
   }
 
   function claimDailyBonus() {
+    const now = Date.now();
     if (state.lastDailyBonus === localDateKey()) {
       showToast('ЕЖЕДНЕВНЫЙ БОНУС УЖЕ ПОЛУЧЕН');
       return;
     }
+    if (dailyBonusWait(now) > 0) {
+      showToast('ЕЩЁ НЕ ПРОШЛО 20 ЧАСОВ С ПОСЛЕДНЕГО БОНУСА');
+      return;
+    }
     state.credits += DAILY_REWARD;
     state.lastDailyBonus = localDateKey();
-    if (!saveState()) return;
+    state.lastDailyBonusAt = now;
+    if (!saveState()) {
+      state.credits -= DAILY_REWARD;
+      state.lastDailyBonus = null;
+      state.lastDailyBonusAt = null;
+      return;
+    }
     render();
     showToast('+20 КР. ДОБАВЛЕНО НА СЧЁТ');
   }
@@ -174,19 +227,34 @@
     // Persist the complete transaction before changing the visible balance.
     // If browser storage rejects the write, neither credits nor inventory changes.
     const nextState = {
-      version: 2,
+      version: 3,
+      revision: state.revision + 1,
       credits: state.credits - prize.cost,
       lastDailyBonus: state.lastDailyBonus,
+      lastDailyBonusAt: state.lastDailyBonusAt,
       inventory: [id, ...state.inventory.filter(item => item !== id)],
-      paidRuns: state.paidRuns.slice(-100)
+      paidRuns: state.paidRuns.slice(-500)
     };
+    const previousPrimary = localStorage.getItem(STORAGE_KEY);
+    const previousBackup = localStorage.getItem(BACKUP_KEY);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      const snapshot = JSON.stringify(nextState);
+      localStorage.setItem(BACKUP_KEY, snapshot);
+      localStorage.setItem(STORAGE_KEY, snapshot);
     } catch (error) {
+      try {
+        if (previousBackup === null) localStorage.removeItem(BACKUP_KEY);
+        else localStorage.setItem(BACKUP_KEY, previousBackup);
+        if (previousPrimary === null) localStorage.removeItem(STORAGE_KEY);
+        else localStorage.setItem(STORAGE_KEY, previousPrimary);
+      } catch (rollbackError) {
+        console.error('CyberPrime: не удалось восстановить сохранение после покупки.', rollbackError);
+      }
       console.error('CyberPrime: не удалось сохранить покупку.', error);
       showToast('ПОКУПКА НЕ СОХРАНЕНА — КРЕДИТЫ НЕ СПИСАНЫ');
       return;
     }
+    state.revision = nextState.revision;
     state.credits = nextState.credits;
     state.inventory = nextState.inventory;
     render();
@@ -244,15 +312,20 @@
     renderInventory();
   }
 
-  function awardGameRun(floors, suggestedPayout, runId) {
-    const count = Math.max(0, Math.floor(Number(floors) || 0));
-    const payout = Math.max(5, count);
-    // A completed game round may be restored from the phone's browser history.
-    // Persist its ID so the same round can never pay twice.
-    if (typeof runId !== 'string' || !runId || state.paidRuns.includes(runId)) return 0;
+  function awardGameRun(floors, suggestedPayout, runId, chipEarned) {
+    const game = window.CyberPrimeGame;
+    const count = Math.floor(Number(floors));
+    // Accept a reward only from the currently completed game state, not from an arbitrary console call.
+    if (!game || game.running || !game.roundPaid || game.roundId !== runId ||
+        !Number.isSafeInteger(count) || count < 0 || count !== game.score ||
+        !Array.isArray(game.blocks) || game.blocks.length !== count + 1 ||
+        typeof runId !== 'string' || !/^run-[0-9]+-[a-z0-9]+$/.test(runId) ||
+        state.paidRuns.includes(runId)) return 0;
+    const hasChip = chipEarned === true && game.chipEarned === true;
+    const payout = Math.max(5, count) + (hasChip ? 5 : 0);
     state.credits += payout;
     state.paidRuns.push(runId);
-    if (state.paidRuns.length > 100) state.paidRuns = state.paidRuns.slice(-100);
+    if (state.paidRuns.length > 500) state.paidRuns = state.paidRuns.slice(-500);
     if (!saveState()) {
       state.credits -= payout;
       state.paidRuns = state.paidRuns.filter(id => id !== runId);
@@ -289,20 +362,10 @@
   window.CyberPrimeApp = {
     navigate,
     showToast,
-    awardGameRun,
-    getBalance: () => state.credits,
-    addCredits: amount => {
-      const bonus = Math.max(0, Math.floor(Number(amount) || 0));
-      if (!bonus) return 0;
-      state.credits += bonus;
-      if (!saveState()) { state.credits -= bonus; return 0; }
-      render();
-      showToast("+" + bonus + " КРЕДИТОВ — БОНУСНЫЙ ЧИП ПОЛУЧЕН");
-      return bonus;
-    }
+    getBalance: () => state.credits
   };
   if (window.CyberPrimeGame) {
-    window.CyberPrimeGame.onGameOver = (floors, payout, runId) => awardGameRun(floors, payout, runId);
+    window.CyberPrimeGame.onGameOver = (floors, payout, runId, chipEarned) => awardGameRun(floors, payout, runId, chipEarned);
   }
 
   document.addEventListener('click', event => {
@@ -327,6 +390,8 @@
       state.lastDailyBonus = updated.lastDailyBonus;
       state.inventory = updated.inventory;
       state.paidRuns = updated.paidRuns;
+      state.lastDailyBonusAt = updated.lastDailyBonusAt;
+      state.revision = updated.revision;
       render();
     }
   });
