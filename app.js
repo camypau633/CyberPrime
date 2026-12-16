@@ -34,11 +34,12 @@
         // Earlier versions stored full promo objects. Keep only their stable IDs.
         inventory: Array.isArray(saved.inventory)
           ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string'))]
-          : []
+          : [],
+        paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string'))].slice(-100) : []
       };
     } catch (error) {
       console.warn('CyberPrime: не удалось прочитать сохранение.', error);
-      return { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [] };
+      return { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [], paidRuns: [] };
     }
   }
 
@@ -243,11 +244,20 @@
     renderInventory();
   }
 
-  function awardGameRun(floors, suggestedPayout) {
+  function awardGameRun(floors, suggestedPayout, runId) {
     const count = Math.max(0, Math.floor(Number(floors) || 0));
     const payout = Math.max(10, Math.floor(Number(suggestedPayout) || Math.max(10, count * 10)));
+    // A completed game round may be restored from the phone's browser history.
+    // Persist its ID so the same round can never pay twice.
+    if (typeof runId !== 'string' || !runId || state.paidRuns.includes(runId)) return 0;
     state.credits += payout;
-    if (!saveState()) return 0;
+    state.paidRuns.push(runId);
+    if (state.paidRuns.length > 100) state.paidRuns = state.paidRuns.slice(-100);
+    if (!saveState()) {
+      state.credits -= payout;
+      state.paidRuns = state.paidRuns.filter(id => id !== runId);
+      return 0;
+    }
     render();
     return payout;
   }
