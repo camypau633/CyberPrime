@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'cyberprime-static-v26';
+const CACHE_NAME = 'cyberprime-static-v27';
 const APP_SHELL = [
   './',
   './index.html',
