@@ -224,7 +224,18 @@
 
   function navigate(tab) {
     if (!['game', 'terminal', 'inventory'].includes(tab)) return;
-    document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + tab));
+    const views = [...document.querySelectorAll('.view')];
+    const currentView = $('.view.active');
+    const currentIndex = currentView ? tabOrder.indexOf(currentView.id.replace('view-', '')) : -1;
+    const nextIndex = tabOrder.indexOf(tab);
+    const nextView = $('#view-' + tab);
+    if (currentView !== nextView) {
+      const direction = currentIndex < 0 || nextIndex > currentIndex ? 'from-right' : 'from-left';
+      views.forEach(view => {
+        view.classList.remove('active', 'slide-from-right', 'slide-from-left');
+        if (view === nextView) view.classList.add('active', 'slide-' + direction);
+      });
+    }
     document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
     if (tab === 'terminal') renderTerminal();
     if (tab === 'inventory') renderInventory();
