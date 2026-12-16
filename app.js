@@ -64,7 +64,7 @@
       } else {
         saved = primary || backup;
       }
-      if (!saved) saved = { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [] };
+      if (!saved) saved = { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
       // Keep a second local copy. This catches casual edits or corruption of just one save key.
       const snapshot = JSON.stringify(saved);
       localStorage.setItem(STORAGE_KEY, snapshot);
@@ -72,7 +72,7 @@
       return saved;
     } catch (error) {
       console.warn('CyberPrime: не удалось прочитать сохранение.', error);
-      return { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [] };
+      return { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
     }
   }
 
@@ -345,7 +345,9 @@
       lastDailyBonus: state.lastDailyBonus,
       lastDailyBonusAt: state.lastDailyBonusAt,
       inventory: [id, ...state.inventory.filter(item => item !== id)],
-      paidRuns: state.paidRuns.slice(-500)
+      paidRuns: state.paidRuns.slice(-500),
+      cosmeticsOwned: state.cosmeticsOwned.slice(),
+      cosmeticsEquipped: { ...state.cosmeticsEquipped }
     };
     const previousPrimary = localStorage.getItem(STORAGE_KEY);
     const previousBackup = localStorage.getItem(BACKUP_KEY);
