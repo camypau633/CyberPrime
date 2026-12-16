@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" shape-rendering="crispEdges">
-<rect x="2" y="2" width="108" height="108" rx="8" fill="#241020" stroke="#fb7185" stroke-width="4"/>
-<g fill="none" stroke="#fb7185" stroke-width="3" opacity=".22"><path d="M12 20h20v12h12M100 92H80V80H68M12 88h12V76h12M100 24H88v12H76"/></g>
-<g fill="#fb7185" opacity=".8"><rect x="16" y="44" width="4" height="4"/><rect x="92" y="60" width="4" height="4"/><rect x="20" y="72" width="4" height="4"/><rect x="88" y="32" width="4" height="4"/></g>
-<g><path fill="#9a3412" d="M32 36 20 12h20l12 16zm28-8 12-16h20L80 36z"/><path fill="#f97316" d="M32 32h48v36H32z"/><path fill="#fff7ed" d="M36 52h16v12H36zm24 0h16v12H60z"/><path fill="#111827" d="M40 56h8v8h-8zm24 0h8v8h-8z"/><path fill="#fff" d="M52 68h8v4h-8z"/><path fill="#fbbf24" d="M16 68h12v8H16zm68 0h12v8H84z"/></g>
-<path d="M12 96h88v4H12" fill="#fb7185" opacity=".28"/>
-<path d="M16 12h8v4h-8zm72 0h8v4h-8z" fill="#fff" opacity=".3"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="#1b1027" stroke="#fb923c" stroke-width="2"/><path d="m19 39 5-24 23 16 25-16 5 24-4 27c-3 15-15 21-25 21S26 81 23 66Z" fill="#f97316" stroke="#ffd0a1" stroke-width="2"/><path d="m28 39 4-13 12 10m12 0 12-10 4 13" fill="#fff0d9"/><path d="M30 50h13v7H30zm23 0h13v7H53z" fill="#24132e"/><path d="m42 64 6 5 6-5" fill="#fff"/></svg>
