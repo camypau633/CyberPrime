@@ -69,6 +69,13 @@
       <section class="view" id="view-customize" aria-labelledby="customize-title">
         <div class="section-heading"><div><p class="eyebrow">ТВОЙ СТИЛЬ</p><h1 id="customize-title">Личная <span>кастомизация</span></h1></div><span class="status" id="customize-balance">0 КР.</span></div>
         <p class="page-intro">Открывай предметы за кредиты и собирай собственный стиль CyberPrime.</p>
+        <section class="player-profile" aria-label="Профиль игрока">
+          <div class="profile-heading"><div><p class="eyebrow">ТВОЙ АККАУНТ</p><h2>Профиль игрока</h2></div><span class="profile-status">ЛОКАЛЬНЫЙ ID</span></div>
+          <label class="profile-label" for="player-nickname">НИКНЕЙМ ИГРОКА</label>
+          <div class="profile-edit"><input id="player-nickname" type="text" maxlength="20" autocomplete="nickname" placeholder="Введи никнейм"><button class="btn btn-small" id="save-player-nickname" type="button">СОХРАНИТЬ</button></div>
+          <div class="profile-id-row"><div><span class="profile-label">ТВОЙ УНИКАЛЬНЫЙ ID</span><strong id="player-id">CP-0000000000000000</strong></div><button class="profile-copy" id="copy-player-id" type="button">КОПИРОВАТЬ</button></div>
+          <p class="profile-note">ID и никнейм сохраняются на этом устройстве. Позже ID можно будет использовать для онлайн-функций.</p>
+        </section>
         <div class="custom-preview"><div class="custom-avatar" id="custom-preview-avatar">👾</div><div><p class="eyebrow">ТВОЙ ТЕКУЩИЙ ОБРАЗ</p><strong id="custom-preview-name">Неоновый новичок</strong><span id="custom-preview-theme">Фиолетовый неон</span></div><div class="custom-preview-tower" id="custom-preview-tower">▰<br>▰<br>▰</div></div>
         <div id="customize-list" class="customize-list"></div>
       </section>
