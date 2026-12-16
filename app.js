@@ -47,7 +47,7 @@
     try {
       if(!musicContext){musicContext=new AudioCtor();musicMaster=musicContext.createGain();musicMaster.gain.value=0;musicMaster.connect(musicContext.destination);}
       if(musicContext.state==='suspended') await musicContext.resume();
-      musicMaster.gain.cancelScheduledValues(musicContext.currentTime); musicMaster.gain.setTargetAtTime(0.10,musicContext.currentTime,1.1);
+      musicMaster.gain.cancelScheduledValues(musicContext.currentTime); musicMaster.gain.setTargetAtTime(0.18,musicContext.currentTime,0.65);
       if(musicTimer)return; musicNextBeat=musicContext.currentTime+0.12; musicBeat=0;
       musicTimer=window.setInterval(()=>{if(!musicContext||musicContext.state!=='running')return;while(musicNextBeat<musicContext.currentTime+0.18)scheduleMusicBeat();},80);
     } catch(error){console.warn('CyberPrime: фоновая музыка недоступна.',error);}
@@ -63,8 +63,12 @@
     button.title=musicEnabled?'Фоновая музыка включена':'Фоновая музыка выключена';button.classList.toggle('music-off',!musicEnabled);
   }
   function toggleBackgroundMusic(){
-    musicEnabled=!musicEnabled;try{localStorage.setItem(MUSIC_KEY,musicEnabled?'1':'0');}catch(_){}
-    renderMusicButton();if(musicEnabled)startBackgroundMusic();else stopBackgroundMusic();
+    // The first tap on the music control must start playback, not immediately mute it.
+    musicEnabled = !(musicEnabled && musicTimer);
+    try{localStorage.setItem(MUSIC_KEY,musicEnabled?'1':'0');}catch(_){}
+    renderMusicButton();
+    if(musicEnabled){startBackgroundMusic();showToast('ФОНОВАЯ МУЗЫКА ВКЛЮЧЕНА');}
+    else{stopBackgroundMusic();showToast('ФОНОВАЯ МУЗЫКА ВЫКЛЮЧЕНА');}
   }
 
   function localDateKey(date = new Date()) {
@@ -398,7 +402,11 @@
   }, { passive: false });
 
   renderMusicButton();
-  document.addEventListener('pointerdown', () => { if (musicEnabled) startBackgroundMusic(); }, { once: true, passive: true });
+  document.addEventListener('pointerdown', event => {
+    // Start on the first interaction with the game, but let the music button
+    // handle its own click so it cannot start and stop in the same gesture.
+    if (musicEnabled && !event.target.closest('#music-toggle')) startBackgroundMusic();
+  }, { passive: true });
   handleInstallPrompt();
   render();
   loadPromos();
