@@ -247,7 +247,7 @@
 
   function awardGameRun(floors, suggestedPayout, runId) {
     const count = Math.max(0, Math.floor(Number(floors) || 0));
-    const payout = Math.max(5, count * 2);
+    const payout = Math.max(5, count);
     // A completed game round may be restored from the phone's browser history.
     // Persist its ID so the same round can never pay twice.
     if (typeof runId !== 'string' || !runId || state.paidRuns.includes(runId)) return 0;
