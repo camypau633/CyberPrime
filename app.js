@@ -2,8 +2,8 @@
   'use strict';
 
   const STORAGE_KEY = 'cyberprime.save.v1';
-  const STARTING_CREDITS = 50;
-  const DAILY_REWARD = 150;
+  const STARTING_CREDITS = 25;
+  const DAILY_REWARD = 20;
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = loadState();
   let promos = [];
@@ -110,7 +110,7 @@
     const available = state.lastDailyBonus !== localDateKey();
     const button = $('#daily-bonus');
     button.disabled = !available;
-    button.textContent = available ? '🎁 +150 CR ежедневно' : '✓ Бонус получен сегодня';
+    button.textContent = available ? '🎁 +20 CR ежедневно' : '✓ Бонус получен сегодня';
     $('#daily-note').textContent = available ? 'Забирай бонус каждый день' : 'Новая награда будет доступна завтра';
   }
 
@@ -123,7 +123,7 @@
     state.lastDailyBonus = localDateKey();
     if (!saveState()) return;
     render();
-    showToast('+150 КР. ДОБАВЛЕНО НА СЧЁТ');
+    showToast('+20 КР. ДОБАВЛЕНО НА СЧЁТ');
   }
 
   function navigate(tab) {
@@ -178,7 +178,8 @@
       version: 2,
       credits: state.credits - prize.cost,
       lastDailyBonus: state.lastDailyBonus,
-      inventory: [id, ...state.inventory.filter(item => item !== id)]
+      inventory: [id, ...state.inventory.filter(item => item !== id)],
+      paidRuns: state.paidRuns.slice(-100)
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
@@ -246,7 +247,7 @@
 
   function awardGameRun(floors, suggestedPayout, runId) {
     const count = Math.max(0, Math.floor(Number(floors) || 0));
-    const payout = Math.max(10, Math.floor(Number(suggestedPayout) || Math.max(10, count * 10)));
+    const payout = Math.max(5, count * 2);
     // A completed game round may be restored from the phone's browser history.
     // Persist its ID so the same round can never pay twice.
     if (typeof runId !== 'string' || !runId || state.paidRuns.includes(runId)) return 0;
@@ -302,7 +303,7 @@
     }
   };
   if (window.CyberPrimeGame) {
-    window.CyberPrimeGame.onGameOver = (floors, payout) => awardGameRun(floors, payout);
+    window.CyberPrimeGame.onGameOver = (floors, payout, runId) => awardGameRun(floors, payout, runId);
   }
 
   document.addEventListener('click', event => {
@@ -326,6 +327,7 @@
       state.credits = updated.credits;
       state.lastDailyBonus = updated.lastDailyBonus;
       state.inventory = updated.inventory;
+      state.paidRuns = updated.paidRuns;
       render();
     }
   });
