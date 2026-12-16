@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'cyberprime-static-v29';
+const CACHE_NAME = 'cyberprime-static-v30';
 const APP_SHELL = [
   './',
   './index.html',
@@ -17,7 +17,15 @@ const APP_SHELL = [
   './assets/avatars/avatar-ninja.svg',
   './assets/avatars/avatar-skull.svg',
   './assets/avatars/avatar-dragon.svg',
-  './assets/avatars/avatar-ghost.svg'
+  './assets/avatars/avatar-ghost.svg',
+  './assets/avatars/pixel-avatar-default.svg',
+  './assets/avatars/pixel-avatar-fox.svg',
+  './assets/avatars/pixel-avatar-robot.svg',
+  './assets/avatars/pixel-avatar-alien.svg',
+  './assets/avatars/pixel-avatar-ninja.svg',
+  './assets/avatars/pixel-avatar-skull.svg',
+  './assets/avatars/pixel-avatar-dragon.svg',
+  './assets/avatars/pixel-avatar-ghost.svg'
 ];
 
 self.addEventListener('install', event => {
