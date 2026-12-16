@@ -20,6 +20,7 @@
   <div class="app-shell">
     <header class="hud">
       <a class="brand" href="#game" aria-label="Cyber Prime — главная" data-tab-link="game"><span class="brand-mark">CP</span></a>
+      <div class="player-avatar" id="player-avatar" aria-label="Твой аватар">👾</div>
       <button class="music-toggle" id="music-toggle" type="button" aria-label="Выключить музыку" aria-pressed="true" title="Фоновая музыка"><span aria-hidden="true">♫</span></button>
       <div class="wallet" aria-live="polite"><span class="wallet-label">БАЛАНС</span><strong id="balance">25 <small>КР.</small></strong></div>
       <button class="install-cta" id="install-app" type="button" hidden>Установить</button>
@@ -65,6 +66,12 @@
         </div>
         <p class="fine-print">Предложения и промокоды загружаются из каталога приложения.</p>
       </section>
+      <section class="view" id="view-customize" aria-labelledby="customize-title">
+        <div class="section-heading"><div><p class="eyebrow">ТВОЙ СТИЛЬ</p><h1 id="customize-title">Личная <span>кастомизация</span></h1></div><span class="status" id="customize-balance">0 КР.</span></div>
+        <p class="page-intro">Открывай предметы за кредиты и собирай собственный стиль CyberPrime.</p>
+        <div class="custom-preview"><div class="custom-avatar" id="custom-preview-avatar">👾</div><div><p class="eyebrow">ТВОЙ ТЕКУЩИЙ ОБРАЗ</p><strong id="custom-preview-name">Неоновый новичок</strong><span id="custom-preview-theme">Фиолетовый неон</span></div><div class="custom-preview-tower" id="custom-preview-tower">▰<br>▰<br>▰</div></div>
+        <div id="customize-list" class="customize-list"></div>
+      </section>
       <section class="view" id="view-inventory" aria-labelledby="inventory-title">
         <div class="section-heading"><div><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h1 id="inventory-title">Мои <span>призы</span></h1></div><span class="status" id="inventory-count">0 ПРОМОКОДОВ</span></div>
         <div class="inventory-list" id="inventory-list"><div class="empty-state"><span>◇</span><h2>ПОКА ПУСТО</h2><p>Полученные промокоды появятся здесь.</p></div></div>
@@ -73,6 +80,7 @@
     <nav class="bottom-nav" aria-label="Основная навигация">
       <button class="nav-item active" type="button" data-tab="game"><span class="nav-icon" aria-hidden="true">⌂</span><span>Игра</span></button>
       <button class="nav-item" type="button" data-tab="terminal"><span class="nav-icon" aria-hidden="true">▱</span><span>Промокоды</span></button>
+      <button class="nav-item" type="button" data-tab="customize"><span class="nav-icon" aria-hidden="true">✦</span><span>Стиль</span></button>
       <button class="nav-item" type="button" data-tab="inventory"><span class="nav-icon" aria-hidden="true">◇</span><span>Мои призы</span></button>
     </nav>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
