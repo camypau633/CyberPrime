@@ -47,7 +47,7 @@
     try {
       if(!musicContext){musicContext=new AudioCtor();musicMaster=musicContext.createGain();musicMaster.gain.value=0;musicMaster.connect(musicContext.destination);}
       if(musicContext.state==='suspended') await musicContext.resume();
-      musicMaster.gain.cancelScheduledValues(musicContext.currentTime); musicMaster.gain.setTargetAtTime(0.18,musicContext.currentTime,0.65);
+      musicMaster.gain.cancelScheduledValues(musicContext.currentTime); musicMaster.gain.setTargetAtTime(0.32,musicContext.currentTime,0.65);
       if(musicTimer)return; musicNextBeat=musicContext.currentTime+0.12; musicBeat=0;
       musicTimer=window.setInterval(()=>{if(!musicContext||musicContext.state!=='running')return;while(musicNextBeat<musicContext.currentTime+0.18)scheduleMusicBeat();},80);
     } catch(error){console.warn('CyberPrime: фоновая музыка недоступна.',error);}
