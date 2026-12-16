@@ -195,3 +195,22 @@ button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}but
 .music-toggle:active{transform:scale(.94)}
 
 @media(prefers-reduced-motion:reduce){.view.active.slide-from-right,.view.active.slide-from-left{animation:none}}
+
+/* Player customization */
+.player-avatar{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border:1px solid rgba(199,92,255,.5);border-radius:50%;background:rgba(168,85,247,.13);font-size:19px;box-shadow:0 0 16px rgba(168,85,247,.16)}
+.custom-preview{display:flex;align-items:center;gap:14px;padding:17px;margin:18px 0 24px;border:1px solid rgba(199,92,255,.3);border-radius:18px;background:linear-gradient(120deg,rgba(168,85,247,.16),rgba(13,9,26,.9))}
+.custom-avatar{width:58px;height:58px;display:grid;place-items:center;flex:0 0 58px;border-radius:17px;background:rgba(255,255,255,.07);font-size:34px}
+.custom-preview>div:nth-child(2){min-width:0;display:grid;gap:4px}
+.custom-preview>div:nth-child(2)>strong{font-size:14px}
+.custom-preview>div:nth-child(2)>span{font-size:11px;color:#b9a7d4}
+.custom-preview-tower{margin-left:auto;text-align:center;font-size:23px;line-height:.75;text-shadow:0 0 12px currentColor}
+.cosmetic-section{margin:22px 0}
+.cosmetic-section>h2{font-size:12px;letter-spacing:1.8px;color:#c9b4e8;margin:0 0 12px}
+.cosmetic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cosmetic-card{min-width:0;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(18,12,32,.86)}
+.cosmetic-card.is-equipped{border-color:rgba(192,132,252,.75);box-shadow:0 0 18px rgba(168,85,247,.13)}
+.cosmetic-art{height:68px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle,rgba(168,85,247,.2),rgba(13,9,26,.3));font-size:38px}
+.cosmetic-card h3{font-size:12px;margin:11px 0 5px}
+.cosmetic-card p{min-height:29px;font-size:10px;line-height:1.45;color:#a99bbd;margin:0 0 11px}
+.cosmetic-card .btn{width:100%;min-height:34px;padding:8px 5px;font-size:9px}
+@media(min-width:521px){.cosmetic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
