@@ -215,3 +215,17 @@ button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}but
 .cosmetic-card .btn{width:100%;min-height:34px;padding:8px 5px;font-size:9px}
 @media(min-width:521px){.cosmetic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cosmetic-art{position:relative;overflow:hidden;border:1px solid rgba(192,132,252,.12)}.cosmetic-card[data-kind="scene"] .cosmetic-art{height:92px;font-size:43px}.cosmetic-card[data-kind="frame"] .cosmetic-art{border-radius:50%;width:68px;height:68px;margin:0 auto;border:2px solid rgba(192,132,252,.7);box-shadow:0 0 16px rgba(192,132,252,.22)}.cosmetic-card[data-kind="effect"] .cosmetic-art{background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(40,20,65,.6))}.cosmetic-card.is-equipped .cosmetic-art{box-shadow:inset 0 0 24px rgba(192,132,252,.16),0 0 18px rgba(168,85,247,.15)}
+/* Local player identity — ready for future online features */
+.player-profile{margin:16px 0 20px;padding:16px;border:1px solid rgba(192,132,252,.28);border-radius:18px;background:linear-gradient(145deg,rgba(168,85,247,.13),rgba(13,9,26,.94))}
+.profile-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.profile-heading .eyebrow{margin:0 0 4px}.profile-heading h2{margin:0;color:#fff;font-size:16px}
+.profile-status{padding:5px 8px;border:1px solid rgba(192,132,252,.25);border-radius:20px;color:#c9a8f3;font-size:8px;font-weight:800;letter-spacing:1px}
+.profile-label{display:block;margin:0 0 7px;color:#a99bbd;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.profile-edit{display:flex;gap:8px}
+.profile-edit input{min-width:0;flex:1;height:42px;padding:0 12px;border:1px solid rgba(192,132,252,.3);border-radius:11px;outline:none;background:rgba(5,4,8,.65);color:#fff;font:600 12px Manrope,sans-serif}
+.profile-edit input:focus{border-color:#c084fc;box-shadow:0 0 0 2px rgba(192,132,252,.12)}
+.profile-edit .btn{flex:0 0 auto;min-height:42px;padding:8px 10px;font-size:9px}
+.profile-id-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding:11px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.2)}
+.profile-id-row>div{min-width:0}.profile-id-row strong{display:block;color:#f1ddff;font-size:12px;letter-spacing:1px;overflow-wrap:anywhere}
+.profile-copy{flex:0 0 auto;padding:8px 10px;border:1px solid rgba(192,132,252,.35);border-radius:9px;background:rgba(168,85,247,.12);color:#fff;font-size:8px;font-weight:800}
+.profile-note{margin:10px 0 0;color:#9388a5;font-size:9px;line-height:1.5}
