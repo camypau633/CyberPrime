@@ -195,6 +195,33 @@
     showToast('+20 КР. ДОБАВЛЕНО НА СЧЁТ');
   }
 
+  // Horizontal swipe navigation between the three main mobile tabs.
+  const tabOrder = ['game', 'terminal', 'inventory'];
+  const mainContent = $('.main-content');
+  let tabSwipeStart = null;
+  if (mainContent) {
+    mainContent.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'touch' || event.button !== 0 || event.target.closest('button, a, input, textarea, select')) {
+        tabSwipeStart = null;
+        return;
+      }
+      tabSwipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }, { passive: true });
+    mainContent.addEventListener('pointerup', event => {
+      if (!tabSwipeStart || tabSwipeStart.id !== event.pointerId) return;
+      const dx = event.clientX - tabSwipeStart.x;
+      const dy = event.clientY - tabSwipeStart.y;
+      tabSwipeStart = null;
+      if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      const active = $('.view.active');
+      const current = active ? tabOrder.indexOf(active.id.replace('view-', '')) : -1;
+      if (current < 0) return;
+      const next = current + (dx < 0 ? 1 : -1);
+      if (next >= 0 && next < tabOrder.length) navigate(tabOrder[next]);
+    }, { passive: true });
+    mainContent.addEventListener('pointercancel', () => { tabSwipeStart = null; }, { passive: true });
+  }
+
   function navigate(tab) {
     if (!['game', 'terminal', 'inventory'].includes(tab)) return;
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'view-' + tab));
