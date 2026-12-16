@@ -368,11 +368,13 @@
     const buyButton = event.target.closest('[data-buy]');
     const copyButton = event.target.closest('[data-copy]');
     const goButton = event.target.closest('[data-go]');
+    const musicButton = event.target.closest('#music-toggle');
     if (tabButton) navigate(tabButton.dataset.tab);
     if (tabLink) { event.preventDefault(); navigate(tabLink.dataset.tabLink); }
     if (buyButton) buyPrize(buyButton.dataset.buy);
     if (copyButton) copyCode(copyButton.dataset.copy);
     if (goButton) navigate(goButton.dataset.go);
+    if (musicButton) toggleBackgroundMusic();
     if (event.target.closest('[data-reload-promos]')) loadPromos();
   });
 
@@ -395,6 +397,8 @@
     lastTouchEnd = now;
   }, { passive: false });
 
+  renderMusicButton();
+  document.addEventListener('pointerdown', () => { if (musicEnabled) startBackgroundMusic(); }, { once: true, passive: true });
   handleInstallPrompt();
   render();
   loadPromos();
