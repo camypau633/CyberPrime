@@ -266,3 +266,10 @@ button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}but
 .player-avatar .avatar-image{width:28px;height:28px}
 .custom-avatar .avatar-image{width:52px;height:52px}
 .cosmetic-card[data-kind="avatar"] .cosmetic-art{display:grid;place-items:center}
+
+/* Pixel-art player avatars */
+.pixel-avatar{display:block;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;flex:none}
+.profile-avatar-art{width:30px;height:30px}
+.preview-avatar-art{width:50px;height:50px}
+.catalog-avatar-art{width:64px;height:64px}
+.cosmetic-card[data-kind="avatar"] .cosmetic-art{display:grid;place-items:center}
