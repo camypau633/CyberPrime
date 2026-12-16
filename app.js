@@ -37,8 +37,10 @@
       cosmeticsEquipped: saved.cosmeticsEquipped && typeof saved.cosmeticsEquipped === 'object' ? {
         avatar: typeof saved.cosmeticsEquipped.avatar === 'string' ? saved.cosmeticsEquipped.avatar : 'avatar-default',
         tower: typeof saved.cosmeticsEquipped.tower === 'string' ? saved.cosmeticsEquipped.tower : 'tower-purple',
-        scene: typeof saved.cosmeticsEquipped.scene === 'string' ? saved.cosmeticsEquipped.scene : 'scene-night'
-      } : { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' }
+        scene: typeof saved.cosmeticsEquipped.scene === 'string' ? saved.cosmeticsEquipped.scene : 'scene-night',
+        frame: typeof saved.cosmeticsEquipped.frame === 'string' ? saved.cosmeticsEquipped.frame : 'frame-purple',
+        effect: typeof saved.cosmeticsEquipped.effect === 'string' ? saved.cosmeticsEquipped.effect : 'effect-neon'
+      } : { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' }
     };
   }
 
@@ -64,7 +66,7 @@
       } else {
         saved = primary || backup;
       }
-      if (!saved) saved = { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
+      if (!saved) saved = { version: 3, revision: 0, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
       // Keep a second local copy. This catches casual edits or corruption of just one save key.
       const snapshot = JSON.stringify(saved);
       localStorage.setItem(STORAGE_KEY, snapshot);
@@ -208,47 +210,43 @@
     {id:'avatar-robot',type:'avatar',name:'Робот',icon:'🤖',cost:75,desc:'Стальной характер'},
     {id:'avatar-alien',type:'avatar',name:'Инопланетянин',icon:'👽',cost:110,desc:'Гость из другой галактики'},
     {id:'avatar-ninja',type:'avatar',name:'Неон-ниндзя',icon:'🥷',cost:160,desc:'Тень ночного города'},
-    {id:'tower-purple',type:'tower',name:'Фиолетовый неон',icon:'🟣',hue:284,cost:0,desc:'Классический стиль башни'},
-    {id:'tower-cyan',type:'tower',name:'Кибер-циан',icon:'🔵',hue:190,cost:60,desc:'Холодное голубое свечение'},
-    {id:'tower-pink',type:'tower',name:'Розовый импульс',icon:'💗',hue:326,cost:85,desc:'Яркий розовый неон'},
-    {id:'tower-gold',type:'tower',name:'Золотой протокол',icon:'🟡',hue:45,cost:130,desc:'Премиальный золотой цвет'},
-    {id:'scene-night',type:'scene',name:'Ночной мегаполис',icon:'🌃',cost:0,desc:'Стартовый ночной город'},
-    {id:'scene-aurora',type:'scene',name:'Полярное сияние',icon:'🌌',cost:90,desc:'Холодная космическая атмосфера'},
-    {id:'scene-sunset',type:'scene',name:'Неоновый закат',icon:'🌇',cost:120,desc:'Тёплые оттенки заката'}
+    {id:'avatar-skull',type:'avatar',name:'Кибер-череп',icon:'💀',cost:190,desc:'Глитч из тёмной сети'},
+    {id:'avatar-dragon',type:'avatar',name:'Дракон',icon:'🐉',cost:240,desc:'Страж цифрового мира'},
+    {id:'avatar-ghost',type:'avatar',name:'Призрак',icon:'👻',cost:280,desc:'Невидимый пользователь'},
+    {id:'tower-purple',type:'tower',name:'Фиолетовый неон',icon:'🟣',cost:0,desc:'Классический стиль башни',hue:284},
+    {id:'tower-cyan',type:'tower',name:'Кибер-циан',icon:'🔵',cost:60,desc:'Холодное голубое свечение',hue:190},
+    {id:'tower-pink',type:'tower',name:'Розовый импульс',icon:'💗',cost:85,desc:'Яркий розовый неон',hue:326},
+    {id:'tower-gold',type:'tower',name:'Золотой протокол',icon:'🟡',cost:130,desc:'Премиальный золотой цвет',hue:45},
+    {id:'tower-red',type:'tower',name:'Красный перегруз',icon:'🔴',cost:155,desc:'Алый энергетический контур',hue:4},
+    {id:'tower-mint',type:'tower',name:'Квантовая мята',icon:'🟢',cost:175,desc:'Мятное свечение',hue:155},
+    {id:'scene-night',type:'scene',name:'Ночной мегаполис',icon:'🌃',cost:0,desc:'Неоновый город и высокие башни'},
+    {id:'scene-aurora',type:'scene',name:'Полярное сияние',icon:'🌌',cost:90,desc:'Ледяные горы и волны сияния'},
+    {id:'scene-sunset',type:'scene',name:'Неоновый закат',icon:'🌇',cost:120,desc:'Большое солнце и силуэты небоскрёбов'},
+    {id:'scene-void',type:'scene',name:'Космическая пустота',icon:'🪐',cost:180,desc:'Планета, звёздная пыль и космос'},
+    {id:'scene-grid',type:'scene',name:'Кибер-сетка',icon:'💠',cost:210,desc:'Цифровой горизонт и световые линии'},
+    {id:'scene-reactor',type:'scene',name:'Реактор',icon:'☢️',cost:240,desc:'Энергетическое ядро и техно-структуры'},
+    {id:'frame-purple',type:'frame',name:'Плазменная рамка',icon:'💜',cost:0,desc:'Стартовая рамка профиля',hue:284},
+    {id:'frame-cyan',type:'frame',name:'Ледяной контур',icon:'🧊',cost:65,desc:'Холодный свет вокруг аватара',hue:190},
+    {id:'frame-gold',type:'frame',name:'Золотой обод',icon:'👑',cost:145,desc:'Премиальная золотая рамка',hue:45},
+    {id:'frame-pink',type:'frame',name:'Розовый импульс',icon:'💗',cost:110,desc:'Яркий розовый контур',hue:326},
+    {id:'effect-neon',type:'effect',name:'Неоновый контур',icon:'✨',cost:0,desc:'Чистое свечение блоков'},
+    {id:'effect-pulse',type:'effect',name:'Пульсация',icon:'💫',cost:100,desc:'Дышащая подсветка башни'},
+    {id:'effect-glass',type:'effect',name:'Голографик',icon:'🔮',cost:165,desc:'Стеклянный перелив граней'},
+    {id:'effect-glitch',type:'effect',name:'Глитч',icon:'⚡',cost:220,desc:'Цифровые разрывы и искры'}
   ];
-  const cosmeticDefaults = {avatar:'avatar-default',tower:'tower-purple',scene:'scene-night'};
-  function equippedItem(type) {
-    return cosmetics.find(item => item.id === state.cosmeticsEquipped[type]) || cosmetics.find(item => item.id === cosmeticDefaults[type]);
-  }
+  const cosmeticDefaults = {avatar:'avatar-default',tower:'tower-purple',scene:'scene-night',frame:'frame-purple',effect:'effect-neon'};
+  function equippedItem(type) { return cosmetics.find(item => item.id === state.cosmeticsEquipped[type]) || cosmetics.find(item => item.id === cosmeticDefaults[type]); }
   function renderCustomization() {
     const root=$('#customize-list'); if(!root)return;
     $('#customize-balance').textContent=state.credits.toLocaleString('ru-RU')+' КР.';
-    const avatar=equippedItem('avatar'),tower=equippedItem('tower'),scene=equippedItem('scene');
-    $('#player-avatar').textContent=avatar.icon;
-    $('#custom-preview-avatar').textContent=avatar.icon;
-    $('#custom-preview-name').textContent=avatar.name;
-    $('#custom-preview-theme').textContent=tower.name+' · '+scene.name;
-    $('#custom-preview-tower').style.color='hsl('+(tower.hue||284)+' 100% 70%)';
-    const groups=[['avatar','АВАТАРЫ'],['tower','ЦВЕТ БАШНИ'],['scene','ИГРОВОЙ ФОН']];
-    root.innerHTML=groups.map(([type,title])=>'<section class="cosmetic-section"><h2>'+title+'</h2><div class="cosmetic-grid">'+cosmetics.filter(item=>item.type===type).map(item=>{
-      const owned=state.cosmeticsOwned.includes(item.id),active=state.cosmeticsEquipped[type]===item.id;
-      const action=active?'ИСПОЛЬЗУЕТСЯ':owned?'ВЫБРАТЬ':item.cost.toLocaleString('ru-RU')+' КР.';
-      return '<article class="cosmetic-card '+(active?'is-equipped':'')+'"><div class="cosmetic-art">'+item.icon+'</div><h3>'+item.name+'</h3><p>'+item.desc+'</p><button class="btn btn-small" type="button" data-cosmetic="'+item.id+'" '+(active?'disabled':'')+'>'+action+'</button></article>';
-    }).join('')+'</div></section>').join('');
+    const avatar=equippedItem('avatar'),tower=equippedItem('tower'),scene=equippedItem('scene'),frame=equippedItem('frame');
+    $('#player-avatar').textContent=avatar.icon; $('#player-avatar').style.borderColor='hsl('+(frame.hue||284)+' 100% 72%)'; $('#player-avatar').style.boxShadow='0 0 16px hsl('+(frame.hue||284)+' 100% 55% / .32)';
+    $('#custom-preview-avatar').textContent=avatar.icon; $('#custom-preview-avatar').style.border='2px solid hsl('+(frame.hue||284)+' 100% 72%)';
+    $('#custom-preview-name').textContent=avatar.name; $('#custom-preview-theme').textContent=tower.name+' · '+scene.name; $('#custom-preview-tower').style.color='hsl('+(tower.hue||284)+' 100% 70%)';
+    const groups=[['avatar','АВАТАРЫ'],['tower','ЦВЕТ БАШНИ'],['scene','ИГРОВЫЕ МИРЫ'],['frame','РАМКИ ПРОФИЛЯ'],['effect','ЭФФЕКТЫ БЛОКОВ']];
+    root.innerHTML=groups.map(([type,title])=>'<section class="cosmetic-section"><h2>'+title+'</h2><div class="cosmetic-grid">'+cosmetics.filter(item=>item.type===type).map(item=>{const owned=state.cosmeticsOwned.includes(item.id),active=state.cosmeticsEquipped[type]===item.id,action=active?'ИСПОЛЬЗУЕТСЯ':owned?'ВЫБРАТЬ':item.cost.toLocaleString('ru-RU')+' КР.';return '<article class="cosmetic-card '+(active?'is-equipped':'')+'" data-kind="'+type+'"><div class="cosmetic-art">'+item.icon+'</div><h3>'+item.name+'</h3><p>'+item.desc+'</p><button class="btn btn-small" type="button" data-cosmetic="'+item.id+'" '+(active?'disabled':'')+'>'+action+'</button></article>';}).join('')+'</div></section>').join('');
   }
-  function useCosmetic(id) {
-    refreshState();
-    const item=cosmetics.find(entry=>entry.id===id); if(!item)return;
-    const type=item.type,owned=state.cosmeticsOwned.includes(id);
-    if(!owned&&state.credits<item.cost){showToast('НЕ ХВАТАЕТ '+(item.cost-state.credits)+' КР.');return;}
-    const previous={credits:state.credits,owned:state.cosmeticsOwned.slice(),equipped:{...state.cosmeticsEquipped}};
-    if(!owned){state.credits-=item.cost;state.cosmeticsOwned.push(id);}
-    state.cosmeticsEquipped[type]=id;
-    if(!saveState()){state.credits=previous.credits;state.cosmeticsOwned=previous.owned;state.cosmeticsEquipped=previous.equipped;return;}
-    render();renderCustomization();
-    if(window.CyberPrimeGame)window.CyberPrimeGame.draw();
-    showToast(owned?'ОБРАЗ ОБНОВЛЁН':'ПОКУПКА СОХРАНЕНА — '+item.name);
-  }
+  function useCosmetic(id) { refreshState(); const item=cosmetics.find(entry=>entry.id===id); if(!item)return; const type=item.type,owned=state.cosmeticsOwned.includes(id); if(!owned&&state.credits<item.cost){showToast('НЕ ХВАТАЕТ '+(item.cost-state.credits)+' КР.');return;} const previous={credits:state.credits,owned:state.cosmeticsOwned.slice(),equipped:{...state.cosmeticsEquipped}}; if(!owned){state.credits-=item.cost;state.cosmeticsOwned.push(id);} state.cosmeticsEquipped[type]=id; if(!saveState()){state.credits=previous.credits;state.cosmeticsOwned=previous.owned;state.cosmeticsEquipped=previous.equipped;return;} render();renderCustomization();if(window.CyberPrimeGame)window.CyberPrimeGame.draw();showToast(owned?'ОБРАЗ ОБНОВЛЁН':'ПОКУПКА СОХРАНЕНА — '+item.name);}
 
   // Horizontal swipe navigation between the four main mobile tabs.
   const tabOrder = ['game', 'terminal', 'customize', 'inventory'];
@@ -479,7 +477,7 @@
     navigate,
     showToast,
     getBalance: () => state.credits,
-    getCustomization: () => ({ tower: equippedItem('tower'), scene: equippedItem('scene') })
+    getCustomization: () => ({ tower: equippedItem('tower'), scene: equippedItem('scene'), effect: equippedItem('effect') })
   };
   if (window.CyberPrimeGame) {
     window.CyberPrimeGame.onGameOver = (floors, payout, runId, chipEarned) => awardGameRun(floors, payout, runId, chipEarned);
