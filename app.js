@@ -171,22 +171,34 @@
       showToast('НЕ ХВАТАЕТ ' + missing.toLocaleString('ru-RU') + ' КР.');
       return;
     }
-    state.credits -= prize.cost;
-    state.inventory.unshift(id);
-    if (!saveState()) {
-      state.credits += prize.cost;
-      state.inventory = state.inventory.filter(item => item !== id);
+    // Persist the complete transaction before changing the visible balance.
+    // If browser storage rejects the write, neither credits nor inventory changes.
+    const nextState = {
+      version: 2,
+      credits: state.credits - prize.cost,
+      lastDailyBonus: state.lastDailyBonus,
+      inventory: [id, ...state.inventory.filter(item => item !== id)]
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    } catch (error) {
+      console.error('CyberPrime: не удалось сохранить покупку.', error);
+      showToast('ПОКУПКА НЕ СОХРАНЕНА — КРЕДИТЫ НЕ СПИСАНЫ');
       return;
     }
+    state.credits = nextState.credits;
+    state.inventory = nextState.inventory;
     render();
-    showToast('ПРИЗ РАЗБЛОКИРОВАН — ДОБАВЛЕН В ИНВЕНТАРЬ');
     navigate('inventory');
+    showToast('ПРОМОКОД ПОЛУЧЕН И СОХРАНЁН В ХРАНИЛИЩЕ');
   }
 
   function renderInventory() {
     const root = $('#inventory-list');
     if (!root) return;
-    const items = state.inventory.map(id => promos.find(item => item.id === id)).filter(Boolean);
+    const items = state.inventory.map(id => promos.find(item => item.id === id) || {
+      id, title: 'ПРОМОКОД В ХРАНИЛИЩЕ', desc: 'Промокод сохранён, но его карточка временно отсутствует в загруженном каталоге.', code: '', url: '', tag: 'СОХРАНЁННЫЙ ПРИЗ'
+    });
     $('#inventory-count').textContent = items.length + ' ПРОМОКОДОВ';
     if (!state.inventory.length) {
       root.innerHTML = '<div class="empty-state"><span>◇</span><h2>ХРАНИЛИЩЕ ПУСТО</h2><p>Заработай КР. и обменяй их на первый промокод.</p><div class="empty-actions"><button class="btn btn-small" type="button" data-go="terminal">ОТКРЫТЬ ТЕРМИНАЛ</button><button class="btn btn-small" type="button" data-go="game">НАЧАТЬ ИГРУ</button></div></div>';
@@ -196,7 +208,7 @@
       const url = safePartnerUrl(item.url);
       return '<article class="inventory-item">' +
         '<div class="inventory-main"><p class="eyebrow">' + escapeHtml(item.tag || 'ПОЛУЧЕННЫЙ ПРОМОКОД') + '</p><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.desc) + '</p>' +
-        '<div class="code-frame"><span class="code-label">ВАШ ПРОМОКОД</span><strong>' + escapeHtml(item.code) + '</strong><button class="copy-code" type="button" data-copy="' + escapeHtml(item.code) + '">СКОПИРОВАТЬ КОД</button></div>' +
+        (item.code ? '<div class="code-frame"><span class="code-label">ВАШ ПРОМОКОД</span><strong>' + escapeHtml(item.code) + '</strong><button class="copy-code" type="button" data-copy="' + escapeHtml(item.code) + '">СКОПИРОВАТЬ КОД</button></div>' : '<p class="need-more">Карточка предложения пока не загружена. Обнови каталог, чтобы увидеть код.</p>') +
         (url ? '<a class="activate-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">АКТИВИРОВАТЬ НА САЙТЕ ↗</a>' : '<span class="invalid-link">ПАРТНЁРСКАЯ ССЫЛКА НЕДОСТУПНА</span>') +
         '</div></article>';
     }).join('');
