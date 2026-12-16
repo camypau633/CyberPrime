@@ -36,12 +36,21 @@
     };
   }
 
+  function readSnapshot(raw) {
+    if (!raw) return null;
+    try {
+      return normalizeState(JSON.parse(raw));
+    } catch (_) {
+      return null;
+    }
+  }
+
   function loadState() {
     try {
       const primaryRaw = localStorage.getItem(STORAGE_KEY);
       const backupRaw = localStorage.getItem(BACKUP_KEY);
-      const primary = primaryRaw ? normalizeState(JSON.parse(primaryRaw)) : null;
-      const backup = backupRaw ? normalizeState(JSON.parse(backupRaw)) : null;
+      const primary = readSnapshot(primaryRaw);
+      const backup = readSnapshot(backupRaw);
       let saved = null;
       if (primary && backup) {
         if (primary.revision !== backup.revision) saved = primary.revision > backup.revision ? primary : backup;
