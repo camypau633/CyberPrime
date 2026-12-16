@@ -22,7 +22,7 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        const fresh = { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [] };
+        const fresh = { version: 2, credits: STARTING_CREDITS, lastDailyBonus: null, inventory: [], paidRuns: [] };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
         return fresh;
       }
