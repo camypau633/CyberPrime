@@ -133,3 +133,38 @@ button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}but
   }
   .toast{position:fixed}
 }
+
+
+/* Scroll the offers and inventory independently from the fixed app navigation. */
+.main-content{
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+}
+.view.active{
+  min-height:100%;
+}
+#view-terminal,
+#view-inventory{
+  padding-bottom:24px;
+}
+.prize-grid{
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+@media (any-pointer:coarse) and (hover:none){
+  .main-content{
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+  }
+  #view-terminal,
+  #view-inventory{
+    height:auto;
+    min-height:100%;
+    overflow:visible;
+  }
+}
