@@ -26,7 +26,7 @@
       else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
       return 'CP-' + Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('').toUpperCase();
     } catch (_) {
-      return 'CP-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 8).toUpperCase();
+      return 'CP-' + Array.from({ length: 8 }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, '0')).join('').toUpperCase();
     }
   }
 
