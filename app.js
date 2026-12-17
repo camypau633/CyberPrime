@@ -601,6 +601,19 @@
     lastTouchEnd = now;
   }, { passive: false });
 
+  // Temporary, opt-in local test grant. Activated only by opening ?testRewards=1.
+  if (new URLSearchParams(window.location.search).get('testRewards') === '1') {
+    const testRewardIds = ['frame-crimson','tower-emerald','scene-abyss','effect-prism','frame-solar','tower-quantum','scene-singularity'];
+    state.maxFloors = Math.max(state.maxFloors || 0, 100);
+    state.cosmeticsOwned = [...new Set([...(state.cosmeticsOwned || []), ...testRewardIds])];
+    if (saveState()) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('testRewards');
+      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      showToast('ТЕСТ: ВСЕ 7 НАГРАД ОТКРЫТЫ');
+    }
+  }
+
   handleInstallPrompt();
   render();
   loadPromos();
