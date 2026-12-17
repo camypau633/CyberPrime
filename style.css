@@ -273,3 +273,27 @@ button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}but
 .preview-avatar-art{width:50px;height:50px}
 .catalog-avatar-art{width:64px;height:64px}
 .cosmetic-card[data-kind="avatar"] .cosmetic-art{display:grid;place-items:center}
+
+
+/* Floor milestone rewards */
+.achievement-panel{margin:22px 0 28px;padding:16px;border:1px solid rgba(192,132,252,.34);border-radius:18px;background:linear-gradient(145deg,rgba(37,18,59,.9),rgba(10,7,20,.96));box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.achievement-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.achievement-head .eyebrow{margin:0 0 5px;color:#c9a8f3;font-size:9px;letter-spacing:1.4px}
+.achievement-head h2{margin:0;font-size:13px;letter-spacing:1px;color:#fff}
+.achievement-count{padding:7px 10px;border:1px solid rgba(192,132,252,.35);border-radius:20px;color:#e9d5ff;font-size:11px;font-weight:800;white-space:nowrap}
+.achievement-note{margin:12px 0 10px;color:#b9a7d4;font-size:10px;line-height:1.5}
+.achievement-track{height:6px;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.09)}
+.achievement-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8b5cf6,#ec4899);box-shadow:0 0 12px rgba(192,132,252,.55);transition:width .25s}
+.achievement-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.achievement-card{display:flex;align-items:center;gap:11px;min-width:0;padding:10px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(0,0,0,.18)}
+.achievement-card.is-unlocked{border-color:rgba(192,132,252,.35);background:rgba(168,85,247,.09)}
+.achievement-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:rgba(168,85,247,.15);font-size:21px}
+.achievement-card.is-locked .achievement-icon{filter:grayscale(1);opacity:.55}
+.achievement-info{display:grid;gap:3px;min-width:0;flex:1}
+.achievement-info strong{font-size:11px;color:#fff}
+.achievement-info span{font-size:8px;letter-spacing:.8px;color:#c9a8f3}
+.achievement-info small{font-size:9px;line-height:1.35;color:#9e93b0}
+.achievement-state{font-size:14px;color:#d8b4fe}
+.cosmetic-card.is-locked{opacity:.68;border-style:dashed}
+.cosmetic-card.is-locked .cosmetic-art{filter:grayscale(.7)}
+@media(min-width:521px) and (hover:hover) and (pointer:fine){.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
