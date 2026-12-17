@@ -47,6 +47,7 @@
         ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string' && id.length <= 160))].slice(0, 500)
         : [],
       paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string' && id.length <= 160))].slice(-500) : [],
+      maxFloors: Number.isSafeInteger(saved.maxFloors) && saved.maxFloors >= 0 && saved.maxFloors <= 100000 ? saved.maxFloors : 0,
       cosmeticsOwned: Array.isArray(saved.cosmeticsOwned) ? [...new Set(saved.cosmeticsOwned.filter(id => typeof id === 'string' && id.length <= 80))] : ['avatar-default','tower-purple','scene-night'],
       cosmeticsEquipped: saved.cosmeticsEquipped && typeof saved.cosmeticsEquipped === 'object' ? {
         avatar: typeof saved.cosmeticsEquipped.avatar === 'string' ? saved.cosmeticsEquipped.avatar : 'avatar-default',
@@ -80,7 +81,7 @@
       } else {
         saved = primary || backup;
       }
-      if (!saved) saved = { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, testBalanceReset: 1, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
+      if (!saved) saved = { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, testBalanceReset: 1, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], maxFloors: 0, cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
       // Temporary test rollout: grant 9,999 credits once to every existing local profile.
       if (saved.testBalanceReset !== 1) { saved.credits = 9999; saved.testBalanceReset = 1; }
       // Keep a second local copy. This catches casual edits or corruption of just one save key.
@@ -90,7 +91,7 @@
       return saved;
     } catch (error) {
       console.warn('CyberPrime: не удалось прочитать сохранение.', error);
-      return { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, testBalanceReset: 1, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
+      return { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, testBalanceReset: 1, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], maxFloors: 0, cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night' } };
     }
   }
 
@@ -269,7 +270,14 @@
     {id:'effect-neon',type:'effect',name:'Неоновый контур',icon:'✨',cost:0,desc:'Чистое свечение блоков'},
     {id:'effect-pulse',type:'effect',name:'Пульсация',icon:'💫',cost:100,desc:'Дышащая подсветка башни'},
     {id:'effect-glass',type:'effect',name:'Голографик',icon:'🔮',cost:165,desc:'Стеклянный перелив граней'},
-    {id:'effect-glitch',type:'effect',name:'Глитч',icon:'⚡',cost:220,desc:'Цифровые разрывы и искры'}
+    {id:'effect-glitch',type:'effect',name:'Глитч',icon:'⚡',cost:220,desc:'Цифровые разрывы и искры'},
+    {id:'frame-crimson',type:'frame',name:'Кровавый контур',icon:'🩸',cost:0,desc:'Эксклюзивная алая рамка за первый серьёзный рекорд.',hue:350,rewardFloors:10,rarity:'РЕДКАЯ'},
+    {id:'tower-emerald',type:'tower',name:'Изумрудный реактор',icon:'💚',cost:0,desc:'Редкое зелёное свечение башни.',hue:145,rewardFloors:20,rarity:'РЕДКАЯ'},
+    {id:'scene-abyss',type:'scene',name:'Бездна',icon:'🌑',cost:0,desc:'Глубокий космос с холодным свечением.',rewardFloors:30,rarity:'ЭПИЧЕСКАЯ'},
+    {id:'effect-prism',type:'effect',name:'Призматический разлом',icon:'🔷',cost:0,desc:'Стеклянный перелив граней с холодным бликом.',rewardFloors:40,rarity:'ЭПИЧЕСКАЯ'},
+    {id:'frame-solar',type:'frame',name:'Корона сверхновой',icon:'☀️',cost:0,desc:'Золотисто-оранжевая рамка профиля.',hue:28,rewardFloors:50,rarity:'ЭПИЧЕСКАЯ'},
+    {id:'tower-quantum',type:'tower',name:'Квантовый спектр',icon:'🪬',cost:0,desc:'Редкий ультрафиолетовый цвет башни.',hue:265,rewardFloors:75,rarity:'ЛЕГЕНДАРНАЯ'},
+    {id:'scene-singularity',type:'scene',name:'Сингулярность',icon:'🌀',cost:0,desc:'Тёмное ядро с сиянием далёкой галактики.',rewardFloors:100,rarity:'ЛЕГЕНДАРНАЯ'}
   ];
   const cosmeticDefaults = {avatar:'avatar-default',tower:'tower-purple',scene:'scene-night',frame:'frame-purple',effect:'effect-neon'};
   function equippedItem(type) { return cosmetics.find(item => item.id === state.cosmeticsEquipped[type]) || cosmetics.find(item => item.id === cosmeticDefaults[type]); }
@@ -281,10 +289,14 @@
     $('#player-avatar').innerHTML=avatarArtwork(avatar,'profile-avatar-art'); $('#player-avatar').style.borderColor='hsl('+(frame.hue||284)+' 100% 72%)'; $('#player-avatar').style.boxShadow='0 0 16px hsl('+(frame.hue||284)+' 100% 55% / .32)';
     $('#custom-preview-avatar').innerHTML=avatarArtwork(avatar,'preview-avatar-art'); $('#custom-preview-avatar').style.border='2px solid hsl('+(frame.hue||284)+' 100% 72%)';
     $('#custom-preview-name').textContent=avatar.name; $('#custom-preview-theme').textContent=tower.name+' · '+scene.name; $('#custom-preview-tower').style.color='hsl('+(tower.hue||284)+' 100% 70%)';
+    const milestones=[{"floors":10,"id":"frame-crimson","name":"Кровавый контур","icon":"🩸","desc":"Эксклюзивная алая рамка за первый серьёзный рекорд.","rarity":"РЕДКАЯ"},{"floors":20,"id":"tower-emerald","name":"Изумрудный реактор","icon":"💚","desc":"Редкое зелёное свечение башни.","rarity":"РЕДКАЯ"},{"floors":30,"id":"scene-abyss","name":"Бездна","icon":"🌑","desc":"Глубокий космос с холодным свечением.","rarity":"ЭПИЧЕСКАЯ"},{"floors":40,"id":"effect-prism","name":"Призматический разлом","icon":"🔷","desc":"Стеклянный перелив граней с холодным бликом.","rarity":"ЭПИЧЕСКАЯ"},{"floors":50,"id":"frame-solar","name":"Корона сверхновой","icon":"☀️","desc":"Золотисто-оранжевая рамка профиля.","rarity":"ЭПИЧЕСКАЯ"},{"floors":75,"id":"tower-quantum","name":"Квантовый спектр","icon":"🪬","desc":"Редкий ультрафиолетовый цвет башни.","rarity":"ЛЕГЕНДАРНАЯ"},{"floors":100,"id":"scene-singularity","name":"Сингулярность","icon":"🌀","desc":"Тёмное ядро с сиянием далёкой галактики.","rarity":"ЛЕГЕНДАРНАЯ"}];
+    const next=milestones.find(item=>state.maxFloors<item.floors);
+    const progress=next?Math.min(100,Math.floor(state.maxFloors/next.floors*100)):100;
+    const rewardPanel='<section class="achievement-panel"><div class="achievement-head"><div><p class="eyebrow">РЕКОРД: '+state.maxFloors+' ЭТАЖЕЙ</p><h2>НАГРАДЫ ЗА ДОСТИЖЕНИЯ</h2></div><span class="achievement-count">'+milestones.filter(item=>state.maxFloors>=item.floors).length+'/'+milestones.length+'</span></div><p class="achievement-note">'+(next?'До следующей награды «'+next.name+'» осталось '+(next.floors-state.maxFloors)+' этажей.':'Все награды открыты — легенда CyberPrime!')+'</p><div class="achievement-track"><span style="width:'+progress+'%"></span></div><div class="achievement-grid">'+milestones.map(item=>{const unlocked=state.maxFloors>=item.floors,owned=state.cosmeticsOwned.includes(item.id);return '<article class="achievement-card '+(unlocked?'is-unlocked':'is-locked')+'"><div class="achievement-icon">'+(unlocked?item.icon:'🔒')+'</div><div class="achievement-info"><strong>'+item.name+'</strong><span>'+item.floors+' ЭТАЖЕЙ · '+item.rarity+'</span><small>'+(unlocked?'ПРЕДМЕТ ОТКРЫТ':item.desc)+'</small></div><span class="achievement-state">'+(unlocked?'✓':'🔒')+'</span></article>';}).join('')+'</div></section>';
     const groups=[['avatar','АВАТАРЫ'],['tower','ЦВЕТ БАШНИ'],['scene','ИГРОВЫЕ МИРЫ'],['frame','РАМКИ ПРОФИЛЯ'],['effect','ЭФФЕКТЫ БЛОКОВ']];
-    root.innerHTML=groups.map(([type,title])=>'<section class="cosmetic-section"><h2>'+title+'</h2><div class="cosmetic-grid">'+cosmetics.filter(item=>item.type===type).map(item=>{const owned=state.cosmeticsOwned.includes(item.id),active=state.cosmeticsEquipped[type]===item.id,action=active?'ИСПОЛЬЗУЕТСЯ':owned?'ВЫБРАТЬ':item.cost.toLocaleString('ru-RU')+' КР.';return '<article class="cosmetic-card '+(active?'is-equipped':'')+'" data-kind="'+type+'"><div class="cosmetic-art">'+(type==='avatar'?avatarArtwork(item,'catalog-avatar-art'):item.icon)+'</div><h3>'+item.name+'</h3><p>'+item.desc+'</p><button class="btn btn-small" type="button" data-cosmetic="'+item.id+'" '+(active?'disabled':'')+'>'+action+'</button></article>';}).join('')+'</div></section>').join('');
+    root.innerHTML=rewardPanel+groups.map(([type,title])=>'<section class="cosmetic-section"><h2>'+title+'</h2><div class="cosmetic-grid">'+cosmetics.filter(item=>item.type===type).map(item=>{const owned=state.cosmeticsOwned.includes(item.id),active=state.cosmeticsEquipped[type]===item.id,locked=item.rewardFloors&&state.maxFloors<item.rewardFloors,action=active?'ИСПОЛЬЗУЕТСЯ':locked?'🔒 '+item.rewardFloors+' ЭТАЖЕЙ':owned?'ВЫБРАТЬ':item.cost.toLocaleString('ru-RU')+' КР.';return '<article class="cosmetic-card '+(active?'is-equipped':'')+(locked?' is-locked':'')+'" data-kind="'+type+'"><div class="cosmetic-art">'+(type==='avatar'?avatarArtwork(item,'catalog-avatar-art'):item.icon)+'</div><h3>'+item.name+'</h3><p>'+item.desc+'</p><button class="btn btn-small" type="button" data-cosmetic="'+item.id+'" '+(active||locked?'disabled':'')+'>'+action+'</button></article>';}).join('')+'</div></section>').join('');
   }
-  function useCosmetic(id) { refreshState(); const item=cosmetics.find(entry=>entry.id===id); if(!item)return; const type=item.type,owned=state.cosmeticsOwned.includes(id); if(!owned&&state.credits<item.cost){showToast('НЕ ХВАТАЕТ '+(item.cost-state.credits)+' КР.');return;} const previous={credits:state.credits,owned:state.cosmeticsOwned.slice(),equipped:{...state.cosmeticsEquipped}}; if(!owned){state.credits-=item.cost;state.cosmeticsOwned.push(id);} state.cosmeticsEquipped[type]=id; if(!saveState()){state.credits=previous.credits;state.cosmeticsOwned=previous.owned;state.cosmeticsEquipped=previous.equipped;return;} render();renderCustomization();if(window.CyberPrimeGame)window.CyberPrimeGame.draw();showToast(owned?'ОБРАЗ ОБНОВЛЁН':'ПОКУПКА СОХРАНЕНА — '+item.name);}
+  function useCosmetic(id) { refreshState(); const item=cosmetics.find(entry=>entry.id===id); if(!item)return; const type=item.type,owned=state.cosmeticsOwned.includes(id); if(item.rewardFloors&&state.maxFloors<item.rewardFloors){showToast('НУЖНО ДОСТИЧЬ '+item.rewardFloors+' ЭТАЖЕЙ');return;} if(!owned&&state.credits<item.cost){showToast('НЕ ХВАТАЕТ '+(item.cost-state.credits)+' КР.');return;} const previous={credits:state.credits,owned:state.cosmeticsOwned.slice(),equipped:{...state.cosmeticsEquipped}}; if(!owned){state.credits-=item.cost;state.cosmeticsOwned.push(id);} state.cosmeticsEquipped[type]=id; if(!saveState()){state.credits=previous.credits;state.cosmeticsOwned=previous.owned;state.cosmeticsEquipped=previous.equipped;return;} render();renderCustomization();if(window.CyberPrimeGame)window.CyberPrimeGame.draw();showToast(owned?'ОБРАЗ ОБНОВЛЁН':'ПОКУПКА СОХРАНЕНА — '+item.name);}
 
   // Horizontal swipe navigation between the four main mobile tabs.
   const tabOrder = ['game', 'terminal', 'customize', 'inventory'];
@@ -478,15 +490,23 @@
         state.paidRuns.includes(runId)) return 0;
     const hasChip = chipEarned === true && game.chipEarned === true;
     const payout = Math.max(5, count) + (hasChip ? 5 : 0);
+    const previous={credits:state.credits,paidRuns:state.paidRuns.slice(),maxFloors:state.maxFloors,owned:state.cosmeticsOwned.slice()};
     state.credits += payout;
     state.paidRuns.push(runId);
     if (state.paidRuns.length > 500) state.paidRuns = state.paidRuns.slice(-500);
+    state.maxFloors=Math.max(state.maxFloors,count);
+    const rewards=[{"floors":10,"id":"frame-crimson","name":"Кровавый контур"},{"floors":20,"id":"tower-emerald","name":"Изумрудный реактор"},{"floors":30,"id":"scene-abyss","name":"Бездна"},{"floors":40,"id":"effect-prism","name":"Призматический разлом"},{"floors":50,"id":"frame-solar","name":"Корона сверхновой"},{"floors":75,"id":"tower-quantum","name":"Квантовый спектр"},{"floors":100,"id":"scene-singularity","name":"Сингулярность"}];
+    const unlocked=rewards.filter(item=>previous.maxFloors<item.floors&&state.maxFloors>=item.floors&&!state.cosmeticsOwned.includes(item.id));
+    unlocked.forEach(item=>state.cosmeticsOwned.push(item.id));
     if (!saveState()) {
-      state.credits -= payout;
-      state.paidRuns = state.paidRuns.filter(id => id !== runId);
+      state.credits=previous.credits;
+      state.paidRuns=previous.paidRuns;
+      state.maxFloors=previous.maxFloors;
+      state.cosmeticsOwned=previous.owned;
       return 0;
     }
     render();
+    if(unlocked.length)showToast('НОВАЯ НАГРАДА: '+unlocked.map(item=>item.name).join(', '));
     return payout;
   }
 
