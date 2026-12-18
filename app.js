@@ -440,7 +440,7 @@
   function renderInventory() {
     const root = $('#inventory-list');
     if (!root) return;
-    const items = state.inventory.map(id => promos.find(item => item.id === id) || (state.prizeDetails && state.prizeDetails[id]) || {
+    const items = state.inventory.map(id => (state.prizeDetails && state.prizeDetails[id]) || promos.find(item => item.id === id) || {
       id, title: 'ПРОМОКОД В ХРАНИЛИЩЕ', desc: 'Промокод сохранён, но его карточка временно отсутствует в каталоге.', code: '', url: '', tag: 'СОХРАНЁННЫЙ ПРИЗ'
     });
     $('#inventory-count').textContent = items.length + ' ПРОМОКОДОВ';
