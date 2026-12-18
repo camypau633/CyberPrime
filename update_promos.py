@@ -79,9 +79,9 @@ def is_official_store_url(value):
         if host_matches(host, "steamcommunity.com"):
             return bool(re.match(r"^/(?:gid|sharedfiles|market)/", path))
         if host_matches(host, "epicgames.com"):
-            return bool(re.match(r"^/(?:p|product|store/p)/[^/?]+", path))
+            return bool(re.match(r"^/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:p|product|store/p)/[^/?]+", path))
         if host_matches(host, "gog.com"):
-            return bool(re.match(r"^/(?:game|games)/[^/?]+", path))
+            return bool(re.match(r"^/(?:[a-z]{2}(?:-[a-z]{2})?/)?game/[^/?]+", path))
         if host_matches(host, "itch.io"):
             return path not in ("/", "/games")
         if host_matches(host, "humblebundle.com"):
