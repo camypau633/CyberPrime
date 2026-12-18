@@ -17,7 +17,7 @@
     (function () {
       var params = new URLSearchParams(window.location.search);
       var launchedFromVK = params.has("vk_user_id") || params.has("vk_app_id") || params.has("vk_platform");
-      if (launchedFromVK) document.write('<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"><\/script>');
+      if (launchedFromVK) document.write('<script src="https://unpkg.com/@vkontakte/vk-bridge@2.15.0/dist/browser.min.js"><\/script>');
     })();
   </script>
   <script src="game.js?v=20261218-vk-gaming" defer></script>
