@@ -128,9 +128,9 @@ def direct_instruction_urls(instructions):
     return found
 
 
-def request_final_url(url, method="GET"):
+def request_final_url(url, method="GET", allow_gamerpower=False):
     """Follow HTTP redirects and return response.geturl(); never publish redirects."""
-    if not url or is_gamerpower_url(url):
+    if not url or (is_gamerpower_url(url) and not allow_gamerpower):
         return ""
     headers = {
         "User-Agent": USER_AGENT,
@@ -159,11 +159,11 @@ def verified_destination(item):
     # official store URL. The player never receives or opens the GamerPower URL.
     giveaway_url = str(item.get("open_giveaway_url") or "").strip()
     if giveaway_url and is_gamerpower_url(giveaway_url):
-        resolved = request_final_url(giveaway_url, "GET")
+        resolved = request_final_url(giveaway_url, "GET", allow_gamerpower=True)
         if resolved:
             return resolved
         # Retry with HEAD for endpoints that reject GET; request_final_url follows redirects.
-        resolved = request_final_url(giveaway_url, "HEAD")
+        resolved = request_final_url(giveaway_url, "HEAD", allow_gamerpower=True)
         if resolved:
             return resolved
     return ""
