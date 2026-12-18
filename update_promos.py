@@ -1,40 +1,121 @@
 #!/usr/bin/env python3
-"""Build a PC-only CyberPrime catalogue with direct store destinations.
+"""Build a verified PC giveaway catalogue containing only direct store pages.
 
-The GitHub Actions runner contacts the upstream giveaway API. The player-facing
-site only receives direct store URLs and self-contained text metadata.
+All upstream requests run in GitHub Actions. No GamerPower URL, redirector,
+search result, or remote thumbnail is published to the player-facing site.
 """
 import html
 import json
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
-from html.parser import HTMLParser
 from urllib.parse import urlparse
 
 API_URL = "https://www.gamerpower.com/api/giveaways?platform=pc&sort-by=popularity"
 OUTPUT_FILE = "promos.json"
-MAX_GIVEAWAYS = 15
-HREF_RE = re.compile(r"""href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""", re.IGNORECASE)
+MAX_CANDIDATES = 30
+MAX_GIVEAWAYS = 12
+REQUEST_TIMEOUT = 20
+USER_AGENT = "Mozilla/5.0 (compatible; CyberPrimeCatalogue/1.0; +https://camypau633.github.io/)"
+
+HREF_RE = re.compile(
+    r"""href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
+    re.IGNORECASE
+)
+BRACKETED_TECH_RE = re.compile(
+    r"\s*[([]\s*(?:steam|epic(?:\s+games?)?|gog|itch(?:\.io)?|"
+    r"indiegala|beta|early\s+access|giveaway|free\s+key)[^])]*[)]]",
+    re.IGNORECASE
+)
+NOISE_RE = re.compile(
+    r"\b(?:dlc\s+giveaway|giveaway|free\s+key|steam\s+key|"
+    r"epic\s+games?\s+key|gog\s+key|key\s+giveaway|"
+    r"free\s+(?:promo\s+)?codes?|promo\s+codes?)\b",
+    re.IGNORECASE
+)
+
+# Recognized PC storefronts and first-party game/publisher redemption pages.
+# Aggregators and giveaway portals are intentionally not included.
+OFFICIAL_HOSTS = (
+    "steampowered.com", "steamcommunity.com",
+    "epicgames.com", "gog.com", "itch.io",
+    "humblebundle.com", "fanatical.com", "indiegala.com",
+    "greenmangaming.com", "gamesplanet.com",
+    "microsoft.com", "xbox.com", "ea.com", "ubisoft.com",
+    "battle.net", "blizzard.com", "primegaming.amazon.com",
+)
+
+
+def host_matches(host, domain):
+    return host == domain or host.endswith("." + domain)
 
 
 def is_gamerpower_url(value):
     try:
         host = (urlparse(value).hostname or "").lower().rstrip(".")
-        return host == "gamerpower.com" or host.endswith(".gamerpower.com")
+        return host_matches(host, "gamerpower.com")
     except Exception:
         return True
 
 
-def direct_instruction_url(instructions):
-    """Return the first absolute external href in instructions, excluding GamerPower."""
-    text = html.unescape(str(instructions or ""))
-    for match in HREF_RE.finditer(text):
+def is_official_store_url(value):
+    """Accept only HTTPS product/redeem pages on known official platforms."""
+    try:
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.hostname:
+            return False
+        host = parsed.hostname.lower().rstrip(".")
+        if is_gamerpower_url(value):
+            return False
+        if not any(host_matches(host, domain) for domain in OFFICIAL_HOSTS):
+            return False
+
+        path = (parsed.path or "/").lower()
+        # Reject storefront landing pages, search pages and generic homepages.
+        if host_matches(host, "steampowered.com"):
+            return bool(re.match(r"^/(?:app|sub|bundle|account)/\d+", path))
+        if host_matches(host, "steamcommunity.com"):
+            return bool(re.match(r"^/(?:gid|sharedfiles|market)/", path))
+        if host_matches(host, "epicgames.com"):
+            return bool(re.match(r"^/(?:p|product|store/p)/[^/?]+", path))
+        if host_matches(host, "gog.com"):
+            return bool(re.match(r"^/(?:game|games)/[^/?]+", path))
+        if host_matches(host, "itch.io"):
+            return path not in ("/", "/games")
+        if host_matches(host, "humblebundle.com"):
+            return bool(re.match(r"^/(?:store|games)/[^/?]+", path))
+        if host_matches(host, "fanatical.com"):
+            return path not in ("/", "/en/", "/en")
+        if host_matches(host, "indiegala.com"):
+            return path not in ("/", "/store")
+        if host_matches(host, "greenmangaming.com") or host_matches(host, "gamesplanet.com"):
+            return path not in ("/", "/en/", "/us/")
+        if host_matches(host, "microsoft.com"):
+            return "/store/" in path or "/p/" in path
+        if host_matches(host, "xbox.com"):
+            return "/games/" in path
+        if host_matches(host, "ea.com"):
+            return "/games/" in path
+        if host_matches(host, "ubisoft.com"):
+            return "/game/" in path or "/games/" in path
+        if host_matches(host, "battle.net") or host_matches(host, "blizzard.com"):
+            return "/game/" in path or "/games/" in path
+        if host_matches(host, "primegaming.amazon.com"):
+            return path not in ("/", "/home")
+        return False
+    except Exception:
+        return False
+
+
+def direct_instruction_urls(instructions):
+    """Extract absolute hrefs from HTML instructions in their original order."""
+    source = html.unescape(str(instructions or ""))
+    found = []
+    for match in HREF_RE.finditer(source):
         candidate = next((part for part in match.groups() if part), "").strip().strip("\\\"'()")
         candidate = html.unescape(candidate)
-        if not candidate:
-            continue
         if candidate.startswith("//"):
             candidate = "https:" + candidate
         parsed = urlparse(candidate)
@@ -42,18 +123,63 @@ def direct_instruction_url(instructions):
             continue
         if is_gamerpower_url(candidate):
             continue
-        return candidate
+        if candidate not in found:
+            found.append(candidate)
+    return found
+
+
+def request_final_url(url, method="GET"):
+    """Follow HTTP redirects and return response.geturl(); never publish redirects."""
+    if not url or is_gamerpower_url(url):
+        return ""
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+    }
+    request = urllib.request.Request(url, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
+            final_url = response.geturl()
+        return final_url if is_official_store_url(final_url) else ""
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError):
+        return ""
+
+
+def verified_destination(item):
+    # First preference: the first valid official destination embedded in instructions.
+    for candidate in direct_instruction_urls(item.get("instructions")):
+        if is_official_store_url(candidate):
+            return candidate
+        # Some instruction links are short redirectors. Resolve them on the Actions runner.
+        resolved = request_final_url(candidate, "GET")
+        if resolved:
+            return resolved
+
+    # Otherwise resolve GamerPower's own giveaway URL, but publish only the final
+    # official store URL. The player never receives or opens the GamerPower URL.
+    giveaway_url = str(item.get("open_giveaway_url") or "").strip()
+    if giveaway_url and is_gamerpower_url(giveaway_url):
+        resolved = request_final_url(giveaway_url, "GET")
+        if resolved:
+            return resolved
+        # Retry with HEAD for endpoints that reject GET; request_final_url follows redirects.
+        resolved = request_final_url(giveaway_url, "HEAD")
+        if resolved:
+            return resolved
     return ""
 
 
-def fallback_store_url(title, platforms):
-    stores = str(platforms or "").lower()
-    encoded = urllib.parse.quote_plus(str(title or "").strip())
-    if "epic" in stores:
-        return "https://store.epicgames.com/en-US/browse?q=" + encoded
-    if "gog" in stores:
-        return "https://www.gog.com/en/games?query=" + encoded
-    return "https://store.steampowered.com/search/?term=" + encoded
+def clean_title(value):
+    title = html.unescape(str(value or ""))
+    # Remove common technical qualifiers, including platform/provider labels in brackets.
+    previous = None
+    while title != previous:
+        previous = title
+        title = BRACKETED_TECH_RE.sub(" ", title)
+    title = NOISE_RE.sub(" ", title)
+    title = re.sub(r"\s*[-–—:|]+\s*$", "", title)
+    title = re.sub(r"\s+", " ", title).strip(" \t\r\n-–—:|")
+    return title or "Игровое предложение"
 
 
 def is_active_pc_giveaway(item, now):
@@ -61,8 +187,7 @@ def is_active_pc_giveaway(item, now):
         return False
     if str(item.get("status", "")).strip().lower() != "active":
         return False
-    required = ("id", "title", "type", "platforms", "worth")
-    if not all(key in item for key in required):
+    if not item.get("id") or not item.get("title"):
         return False
     if "pc" not in str(item.get("platforms", "")).lower():
         return False
@@ -77,14 +202,23 @@ def is_active_pc_giveaway(item, now):
     return True
 
 
-def category_for(platforms, giveaway_type):
+def category_for(platforms, giveaway_type, destination):
     kind = str(giveaway_type or "").lower()
+    host = (urlparse(destination).hostname or "").lower()
     if any(token in kind for token in ("dlc", "loot", "item")):
         return "ИГРОВОЙ ЛУТ / DLC"
+    if host_matches(host, "steampowered.com"):
+        return "STEAM • ИГРА"
+    if host_matches(host, "epicgames.com"):
+        return "EPIC GAMES • ИГРА"
+    if host_matches(host, "gog.com"):
+        return "GOG • ИГРА"
+    if host_matches(host, "itch.io"):
+        return "ITCH.IO • ИГРА"
     stores = str(platforms or "").lower()
     if "steam" in stores:
         return "STEAM • ИГРА"
-    if "epic games" in stores or "epic-games-store" in stores or "epic" in stores:
+    if "epic" in stores:
         return "EPIC GAMES • ИГРА"
     if "gog" in stores:
         return "GOG • ИГРА"
@@ -120,8 +254,7 @@ def calculate_price(worth, giveaway_type):
 def main():
     request = urllib.request.Request(
         API_URL,
-        headers={"User-Agent": "CyberPrime/1.0 (+https://camypau633.github.io/)",
-                 "Accept": "application/json"}
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         payload = json.loads(response.read().decode("utf-8"))
@@ -129,26 +262,30 @@ def main():
         raise ValueError("GamerPower API did not return a JSON array")
 
     now = datetime.now(timezone.utc)
-    active = [item for item in payload if is_active_pc_giveaway(item, now)]
+    # Inspect exactly the first 30 API results, then retain up to 12 verified offers.
+    candidates = payload[:MAX_CANDIDATES]
     catalogue = []
-    for item in active:
-        title = str(item["title"])
+    checked = 0
+    for item in candidates:
+        if not is_active_pc_giveaway(item, now):
+            continue
+        checked += 1
+        destination = verified_destination(item)
+        if not destination or not is_official_store_url(destination) or is_gamerpower_url(destination):
+            continue
+
+        title = clean_title(item.get("title"))
+        if not title or title.lower() in ("giveaway", "free key", "dlc"):
+            continue
         platforms = str(item.get("platforms") or "PC")
         giveaway_type = str(item.get("type") or "Game")
-        destination = direct_instruction_url(item.get("instructions"))
-        if not destination:
-            destination = fallback_store_url(title, platforms)
-        # Last line of defence: never publish an upstream-domain destination.
-        if is_gamerpower_url(destination):
-            destination = fallback_store_url(title, platforms)
-
         worth = str(item.get("worth") or "N/A")
         catalogue.append({
             "id": "auto_" + str(item["id"]),
             "number": str(len(catalogue) + 1).zfill(2),
-            "category": category_for(platforms, giveaway_type),
+            "category": category_for(platforms, giveaway_type, destination),
             "title": title,
-            "description": "Официальное игровое предложение (обычная цена: " + worth + "). Открой магазин по прямой ссылке.",
+            "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
             "price": calculate_price(worth, giveaway_type),
             "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
             "url": destination
@@ -157,10 +294,22 @@ def main():
             break
 
     if not catalogue:
-        raise RuntimeError("The API returned no active PC giveaways; preserving the previous catalogue")
+        raise RuntimeError(
+            "No verified official store links found among the first "
+            + str(MAX_CANDIDATES) + " API results; previous promos.json was preserved."
+        )
+
+    # Final output guard: no upstream links, redirectors, thumbnails or search URLs.
+    for entry in catalogue:
+        if is_gamerpower_url(entry["url"]) or not is_official_store_url(entry["url"]):
+            raise ValueError("Unsafe/non-store URL reached output validation")
     with open(OUTPUT_FILE, "w", encoding="utf-8", newline="\n") as output:
         json.dump(catalogue, output, ensure_ascii=False, indent=2)
         output.write("\n")
+
+    print("Verified " + str(len(catalogue)) + " offers from first "
+          + str(MAX_CANDIDATES) + " API results; active PC entries checked: "
+          + str(checked) + ".")
 
 
 if __name__ == "__main__":
