@@ -177,6 +177,7 @@ def clean_title(value):
         previous = title
         title = BRACKETED_TECH_RE.sub(" ", title)
     title = NOISE_RE.sub(" ", title)
+    title = re.sub(r"\s+(?:steam|epic(?:\s+games?)?|gog|itch(?:\.io)?)\s*$", "", title, flags=re.IGNORECASE)
     title = re.sub(r"\s*[-–—:|]+\s*$", "", title)
     title = re.sub(r"\s+", " ", title).strip(" \t\r\n-–—:|")
     return title or "Игровое предложение"
