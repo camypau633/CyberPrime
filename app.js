@@ -47,6 +47,7 @@
         ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string' && id.length <= 160))].slice(0, 500)
         : [],
       paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string' && id.length <= 160))].slice(-500) : [],
+      achievementResetV1: saved.achievementResetV1 === 1 ? 1 : 0,
       maxFloors: Number.isSafeInteger(saved.maxFloors) && saved.maxFloors >= 0 && saved.maxFloors <= 100000 ? saved.maxFloors : 0,
       cosmeticsOwned: Array.isArray(saved.cosmeticsOwned) ? [...new Set(saved.cosmeticsOwned.filter(id => typeof id === 'string' && id.length <= 80))] : ['avatar-default','tower-purple','scene-night'],
       cosmeticsEquipped: saved.cosmeticsEquipped && typeof saved.cosmeticsEquipped === 'object' ? {
@@ -601,12 +602,18 @@
     lastTouchEnd = now;
   }, { passive: false });
 
-  // Temporary global test mode: all players start with every floor achievement reward.
-  const globalTestRewardIds = ['frame-crimson','tower-emerald','scene-abyss','effect-prism','frame-solar','tower-quantum','scene-singularity'];
-  const hadAllTestRewards = globalTestRewardIds.every(id => state.cosmeticsOwned.includes(id)) && state.maxFloors >= 100;
-  state.maxFloors = Math.max(state.maxFloors || 0, 100);
-  state.cosmeticsOwned = [...new Set([...(state.cosmeticsOwned || []), ...globalTestRewardIds])];
-  if (!hadAllTestRewards) saveState();
+  // One-time cleanup after achievement testing: preserve ordinary cosmetics and all wallet data.
+  const achievementRewardIds = ['frame-crimson','tower-emerald','scene-abyss','effect-prism','frame-solar','tower-quantum','scene-singularity'];
+  if (state.achievementResetV1 !== 1) {
+    state.maxFloors = 0;
+    state.cosmeticsOwned = state.cosmeticsOwned.filter(id => !achievementRewardIds.includes(id));
+    if (achievementRewardIds.includes(state.cosmeticsEquipped.frame)) state.cosmeticsEquipped.frame = 'frame-purple';
+    if (achievementRewardIds.includes(state.cosmeticsEquipped.tower)) state.cosmeticsEquipped.tower = 'tower-purple';
+    if (achievementRewardIds.includes(state.cosmeticsEquipped.scene)) state.cosmeticsEquipped.scene = 'scene-night';
+    if (achievementRewardIds.includes(state.cosmeticsEquipped.effect)) state.cosmeticsEquipped.effect = 'effect-neon';
+    state.achievementResetV1 = 1;
+    saveState();
+  }
 
   handleInstallPrompt();
   render();
