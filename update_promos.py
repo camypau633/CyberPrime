@@ -6,6 +6,7 @@ search result, or remote thumbnail is published to the player-facing site.
 """
 import html
 import json
+from concurrent.futures import ThreadPoolExecutor
 import re
 import urllib.error
 import urllib.parse
@@ -17,7 +18,7 @@ API_URL = "https://www.gamerpower.com/api/giveaways?platform=pc&sort-by=populari
 OUTPUT_FILE = "promos.json"
 MAX_CANDIDATES = 30
 MAX_GIVEAWAYS = 12
-REQUEST_TIMEOUT = 20
+REQUEST_TIMEOUT = 12
 USER_AGENT = "Mozilla/5.0 (compatible; CyberPrimeCatalogue/1.0; +https://camypau633.github.io/)"
 
 HREF_RE = re.compile(
@@ -265,34 +266,36 @@ def main():
     now = datetime.now(timezone.utc)
     # Inspect exactly the first 30 API results, then retain up to 12 verified offers.
     candidates = payload[:MAX_CANDIDATES]
+    active_candidates = [item for item in candidates if is_active_pc_giveaway(item, now)]
     catalogue = []
-    checked = 0
-    for item in candidates:
-        if not is_active_pc_giveaway(item, now):
-            continue
-        checked += 1
-        destination = verified_destination(item)
-        if not destination or not is_official_store_url(destination) or is_gamerpower_url(destination):
-            continue
+    checked = len(active_candidates)
 
-        title = clean_title(item.get("title"))
-        if not title or title.lower() in ("giveaway", "free key", "dlc"):
-            continue
-        platforms = str(item.get("platforms") or "PC")
-        giveaway_type = str(item.get("type") or "Game")
-        worth = str(item.get("worth") or "N/A")
-        catalogue.append({
-            "id": "auto_" + str(item["id"]),
-            "number": str(len(catalogue) + 1).zfill(2),
-            "category": category_for(platforms, giveaway_type, destination),
-            "title": title,
-            "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
-            "price": calculate_price(worth, giveaway_type),
-            "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
-            "url": destination
-        })
-        if len(catalogue) >= MAX_GIVEAWAYS:
-            break
+    # Resolve candidates concurrently to avoid serial waits on slow redirectors.
+    # executor.map preserves API order, so popularity order remains deterministic.
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        destinations = executor.map(verified_destination, active_candidates)
+        for item, destination in zip(active_candidates, destinations):
+            if not destination or not is_official_store_url(destination) or is_gamerpower_url(destination):
+                continue
+
+            title = clean_title(item.get("title"))
+            if not title or title.lower() in ("giveaway", "free key", "dlc"):
+                continue
+            platforms = str(item.get("platforms") or "PC")
+            giveaway_type = str(item.get("type") or "Game")
+            worth = str(item.get("worth") or "N/A")
+            catalogue.append({
+                "id": "auto_" + str(item["id"]),
+                "number": str(len(catalogue) + 1).zfill(2),
+                "category": category_for(platforms, giveaway_type, destination),
+                "title": title,
+                "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
+                "price": calculate_price(worth, giveaway_type),
+                "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+                "url": destination
+            })
+            if len(catalogue) >= MAX_GIVEAWAYS:
+                break
 
     if not catalogue:
         raise RuntimeError(
