@@ -1,50 +1,140 @@
 [
   {
-    "id": "test_food_delivery",
+    "id": "auto_3893",
     "number": "01",
-    "category": "ДОСТАВКА ПРОДУКТОВ",
-    "title": "Скидка 500 ₽ на доставку продуктов",
-    "description": "Тестовое предложение каталога. Перед запуском рекламы замените код и ссылку на партнёрские.",
+    "category": "ИГРА (PC, Steam)",
+    "title": "Nightholme Playtest (Steam) Key Giveaway",
+    "description": "Бесплатная раздача (N/A). Забери ключ или доступ прямо сейчас.",
     "price": 100,
-    "code": "CYBERFOOD15",
-    "url": "https://eda.yandex.ru/"
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/nightholme-playtest-steam-key-giveaway"
   },
   {
-    "id": "test_cinema",
+    "id": "auto_3892",
     "number": "02",
-    "category": "ОНЛАЙН-КИНОТЕАТР",
-    "title": "60 дней онлайн-кинотеатра за 0 ₽",
-    "description": "Тестовое предложение каталога. Перед запуском рекламы замените код и ссылку на партнёрские.",
-    "price": 180,
-    "code": "NEONMEDIA30",
-    "url": "https://www.kinopoisk.ru/"
+    "category": "ИГРОВОЙ ЛУТ / DLC",
+    "title": "Train Sim World 7: Metrolink Holiday Train Pack (Steam) Giveaway",
+    "description": "Бесплатная раздача ($5.99). Забери ключ или доступ прямо сейчас.",
+    "price": 150,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/train-sim-world-7-metrolink-holiday-train-pack-steam-dlc-giveaway"
   },
   {
-    "id": "test_marketplace",
+    "id": "auto_3891",
     "number": "03",
-    "category": "МАРКЕТПЛЕЙС",
-    "title": "Скидка 300 ₽ на маркетплейс",
-    "description": "Тестовое предложение каталога. Перед запуском рекламы замените код и ссылку на партнёрские.",
+    "category": "ИГРОВОЙ ЛУТ / DLC",
+    "title": "Train Simulator Classic: The Holiday Express (Steam) DLC Giveaway",
+    "description": "Бесплатная раздача ($6.99). Забери ключ или доступ прямо сейчас.",
+    "price": 200,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/train-simulator-classic-the-holiday-express-steam-dlc-giveaway"
+  },
+  {
+    "id": "auto_3890",
+    "number": "04",
+    "category": "ИГРОВОЙ ЛУТ / DLC",
+    "title": "Epic Extras (Epic Games) Giveaway",
+    "description": "Бесплатная раздача (N/A). Забери ключ или доступ прямо сейчас.",
     "price": 250,
-    "code": "PRIME300",
-    "url": "https://www.ozon.ru/"
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/epic-extras-epic-games-giveaway"
+  },
+  {
+    "id": "auto_3889",
+    "number": "05",
+    "category": "ИГРА (Epic Games Store, Android, iOS)",
+    "title": "The Dark Meadow (Mobile) Giveaway",
+    "description": "Бесплатная раздача ($5.99). Забери ключ или доступ прямо сейчас.",
+    "price": 300,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/the-dark-meadow-mobile-giveaway"
+  },
+  {
+    "id": "auto_3888",
+    "number": "06",
+    "category": "ИГРА (PC, Epic Games Store)",
+    "title": "My Time at Sandrock (Epic Games) Giveaway",
+    "description": "Бесплатная раздача ($39.99). Забери ключ или доступ прямо сейчас.",
+    "price": 400,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/my-time-at-sandrock-epic-games-giveaway"
+  },
+  {
+    "id": "auto_3887",
+    "number": "07",
+    "category": "ИГРА (PC, Epic Games Store)",
+    "title": "Courier of the Dead (Epic Games) Giveaway",
+    "description": "Бесплатная раздача ($6.99). Забери ключ или доступ прямо сейчас.",
+    "price": 100,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/courier-of-the-dead-epic-games-giveaway"
+  },
+  {
+    "id": "auto_3886",
+    "number": "08",
+    "category": "ИГРА (PC, Epic Games Store)",
+    "title": "Bunnyhop (Epic Games) Giveaway",
+    "description": "Бесплатная раздача ($4.99). Забери ключ или доступ прямо сейчас.",
+    "price": 150,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/bunnyhop-epic-games-giveaway"
+  },
+  {
+    "id": "auto_1482",
+    "number": "09",
+    "category": "ИГРА (PC, Itch.io, DRM-Free)",
+    "title": "Will Glow the Wisp (itchio) Giveaway",
+    "description": "Бесплатная раздача ($2.99). Забери ключ или доступ прямо сейчас.",
+    "price": 200,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/will-glow-the-wisp-itchio"
+  },
+  {
+    "id": "auto_3878",
+    "number": "10",
+    "category": "ИГРА (PC)",
+    "title": "TTPK (Stove) Giveaway",
+    "description": "Бесплатная раздача ($2.99). Забери ключ или доступ прямо сейчас.",
+    "price": 250,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/ttpk-stove-giveaway"
+  },
+  {
+    "id": "auto_3877",
+    "number": "11",
+    "category": "ИГРА (PC, Epic Games Store)",
+    "title": "PInlody Midnight Gold (Epic Games) Giveaway",
+    "description": "Бесплатная раздача ($4.99). Забери ключ или доступ прямо сейчас.",
+    "price": 300,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/pinlody-midnight-gold-epic-games-giveaway"
+  },
+  {
+    "id": "auto_3876",
+    "number": "12",
+    "category": "ИГРА (PC, Epic Games Store)",
+    "title": "Wondering Heart (Epic Games) Giveaway",
+    "description": "Бесплатная раздача ($4.99). Забери ключ или доступ прямо сейчас.",
+    "price": 400,
+    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
+    "url": "https://www.gamerpower.com/open/wondering-heart-epic-games-giveaway"
   },
   {
     "id": "bonus_mobile",
-    "number": "04",
+    "number": "13",
     "category": "МОБИЛЬНАЯ СВЯЗЬ",
     "title": "Скидка на мобильную связь",
-    "description": "Бонусная карточка-заглушка. Добавьте свой промокод и реферальную ссылку.",
+    "description": "Бонусная карточка партнёра. Добавьте свой промокод и реферальную ссылку.",
     "price": 500,
     "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
     "url": "https://www.example.com/"
   },
   {
     "id": "bonus_auto",
-    "number": "05",
+    "number": "14",
     "category": "АВТО И СТРАХОВАНИЕ",
     "title": "Скидка на автозапчасти или страховку",
-    "description": "Бонусная карточка-заглушка. Добавьте свой промокод и реферальную ссылку.",
+    "description": "Бонусная карточка партнёра. Добавьте свой промокод и реферальную ссылку.",
     "price": 600,
     "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
     "url": "https://www.example.com/"
