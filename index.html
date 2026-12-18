@@ -35,17 +35,16 @@
               <p class="hero-copy">Строй башню — забирай реальные скидки и промокоды</p>
               <div class="hero-stats" aria-label="Игровая статистика">
                 <div class="hero-stat"><span>Твой рекорд</span><strong id="best-score">0</strong></div>
-                <div class="hero-stat"><span>Доступно призов</span><strong>4</strong></div>
+                <div class="hero-stat"><span>Доступно призов</span><strong id="available-prizes-count">0</strong></div>
               </div>
               <button class="btn btn-primary" id="start-game" type="button">ИГРАТЬ <span aria-hidden="true">→</span></button>
-              <button class="daily-capsule" id="daily-bonus" type="button">🎁 +20 CR ежедневно</button>
+              <button class="daily-capsule" id="daily-bonus" type="button">🎁 +50 КР. ежедневно</button>
               <p class="daily-note" id="daily-note">Ежедневный бонус — один раз в день</p>
             </div>
           </div>
           <div class="stack-hud hidden" id="stack-hud">
             <div class="stack-score"><small>ЭТАЖИ</small><strong id="stack-score">0</strong></div>
             <div class="stack-combo hidden" id="stack-combo">СЕРИЯ x2</div>
-            <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Переключить звук">♫</button>
             <div class="stack-hint">КОСНИСЬ ЭКРАНА, ЧТОБЫ ПОСТАВИТЬ БЛОК</div>
           </div>
           <div class="game-result hidden" id="game-result">
@@ -60,9 +59,10 @@
         <div class="section-heading"><div><p class="eyebrow">ТВОИ ВОЗМОЖНОСТИ</p><h1 id="terminal-title">Промокоды и <span>скидки</span></h1></div></div>
         <p class="page-intro">Обменивай кредиты на предложения партнёров.</p>
         <div class="prize-grid" id="prize-list">
-          <article class="prize-card"><div class="prize-art art-cyan">01</div><p class="eyebrow">ПРОМОКОД</p><h2>НЕОНОВЫЙ БОНУС</h2><p>Промокод для получения скидки у партнёра.</p><div class="prize-buy"><strong>100 <small>КР.</small></strong><button class="btn btn-small" data-buy="neon-access">ПОЛУЧИТЬ</button></div></article>
-          <article class="prize-card"><div class="prize-art art-pink">02</div><p class="eyebrow">ПРЕДЛОЖЕНИЕ</p><h2>БОНУС ПАРТНЁРА</h2><p>Специальное предложение со скидкой у партнёра.</p><div class="prize-buy"><strong>250 <small>КР.</small></strong><button class="btn btn-small" data-buy="ghost-protocol">ПОЛУЧИТЬ</button></div></article>
-          <article class="prize-card"><div class="prize-art art-yellow">03</div><p class="eyebrow">ВЫГОДНОЕ ПРЕДЛОЖЕНИЕ</p><h2>МАКСИМАЛЬНАЯ ВЫГОДА</h2><p>Промокод на выгодную покупку. Условия указаны в карточке предложения.</p><div class="prize-buy"><strong>500 <small>КР.</small></strong><button class="btn btn-small" data-buy="zero-day">ПОЛУЧИТЬ</button></div></article>
+          <article class="prize-card"><div class="prize-art art-cyan">01</div><p class="eyebrow">ДОСТАВКА ПРОДУКТОВ</p><h2>Скидка 500 ₽ на доставку продуктов</h2><p>Демонстрационная карточка. Подставьте согласованные условия, промокод и ссылку партнёра.</p><div class="prize-buy"><strong>120 <small>КР.</small></strong><button class="btn btn-small" data-buy="food-delivery-15">ПОЛУЧИТЬ</button></div></article>
+          <article class="prize-card"><div class="prize-art art-pink">02</div><p class="eyebrow">ОНЛАЙН-КИНОТЕАТР</p><h2>60 дней онлайн-кинотеатра за 0 ₽</h2><p>Демонстрационная карточка. Подставьте согласованные условия, промокод и ссылку партнёра.</p><div class="prize-buy"><strong>180 <small>КР.</small></strong><button class="btn btn-small" data-buy="cinema-music-month">ПОЛУЧИТЬ</button></div></article>
+          <article class="prize-card"><div class="prize-art art-yellow">03</div><p class="eyebrow">МАРКЕТПЛЕЙС</p><h2>Скидка 300 ₽ на маркетплейс</h2><p>Демонстрационная карточка. Подставьте согласованные условия, промокод и ссылку партнёра.</p><div class="prize-buy"><strong>250 <small>КР.</small></strong><button class="btn btn-small" data-buy="marketplace-300">ПОЛУЧИТЬ</button></div></article>
+          <article class="prize-card"><div class="prize-art art-cyan">04</div><p class="eyebrow">КЭШБЭК ПО КАРТЕ</p><h2>Кэшбэк 1000 ₽ на покупки по карте</h2><p>Демонстрационная карточка. Подставьте согласованные условия, промокод и ссылку партнёра.</p><div class="prize-buy"><strong>400 <small>КР.</small></strong><button class="btn btn-small" data-buy="cashback-card">ПОЛУЧИТЬ</button></div></article>
         </div>
         <p class="fine-print">Предложения и промокоды загружаются из каталога приложения.</p>
       </section>

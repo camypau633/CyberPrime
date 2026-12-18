@@ -3,9 +3,9 @@
 
   const STORAGE_KEY = 'cyberprime.save.v1';
   const BACKUP_KEY = 'cyberprime.save.guard.v1';
-  const STARTING_CREDITS = 9999;
+  const STARTING_CREDITS = 80;
   const DAILY_COOLDOWN_MS = 20 * 60 * 60 * 1000;
-  const DAILY_REWARD = 20;
+  const DAILY_REWARD = 50;
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = loadState();
   let promos = [];
@@ -82,8 +82,6 @@
         saved = primary || backup;
       }
       if (!saved) saved = { version: 3, playerId: createPlayerId(), nickname: 'Игрок', revision: 0, testBalanceReset: 1, credits: STARTING_CREDITS, lastDailyBonus: null, lastDailyBonusAt: null, inventory: [], paidRuns: [], maxFloors: 0, cosmeticsOwned: ['avatar-default','tower-purple','scene-night'], cosmeticsEquipped: { avatar:'avatar-default', tower:'tower-purple', scene:'scene-night', frame:'frame-purple', effect:'effect-neon' } };
-      // Temporary test rollout: grant 9,999 credits once to every existing local profile.
-      if (saved.testBalanceReset !== 1) { saved.credits = 9999; saved.testBalanceReset = 1; }
       // Keep a second local copy. This catches casual edits or corruption of just one save key.
       const snapshot = JSON.stringify(saved);
       localStorage.setItem(STORAGE_KEY, snapshot);
@@ -211,7 +209,7 @@
     const available = !sameDay && wait === 0;
     const button = $('#daily-bonus');
     button.disabled = !available;
-    button.textContent = available ? '🎁 +20 CR ежедневно' : sameDay ? '✓ Бонус получен сегодня' : '🔒 Бонус пока недоступен';
+    button.textContent = available ? '🎁 +50 КР. ежедневно' : sameDay ? '✓ Бонус получен сегодня' : '🔒 Бонус пока недоступен';
     $('#daily-note').textContent = available ? 'Забирай бонус каждый день' : sameDay ? 'Новая награда будет доступна завтра' : 'Между бонусами должно пройти не менее 20 часов';
   }
 
@@ -238,7 +236,7 @@
       return;
     }
     render();
-    showToast('+20 КР. ДОБАВЛЕНО НА СЧЁТ');
+    showToast('+50 КР. ДОБАВЛЕНО НА СЧЁТ');
   }
 
 
@@ -470,6 +468,8 @@
   }
 
   function render() {
+    const prizeCount = $('#available-prizes-count');
+    if (prizeCount) prizeCount.textContent = String(promos.length);
     renderWallet();
     renderPlayerProfile();
     renderDailyBonus();
