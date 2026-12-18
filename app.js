@@ -36,7 +36,7 @@
     if (!Number.isFinite(credits) || credits < 0 || credits > 100000000) return null;
     return {
       version: 3,
-      playerId: typeof saved.playerId === 'string' && /^CP-[A-F0-9]{16}$/.test(saved.playerId) ? saved.playerId : createPlayerId(),
+      playerId: typeof saved.playerId === 'string' && /^(?:CP-[A-F0-9]{16}|VK-[0-9]{1,20})$/.test(saved.playerId) ? saved.playerId : createPlayerId(),
       nickname: typeof saved.nickname === 'string' && saved.nickname.trim() ? saved.nickname.trim().slice(0, 20) : 'Игрок',
       revision: Number.isSafeInteger(saved.revision) && saved.revision >= 0 ? saved.revision : 0,
       testBalanceReset: saved.testBalanceReset === 1 ? 1 : 0,
@@ -189,6 +189,28 @@
     if (nickname && document.activeElement !== nickname) nickname.value = state.nickname;
     const label = $('#player-name-label');
     if (label) label.textContent = state.nickname;
+    const profileStatus = $('.profile-status');
+    if (profileStatus) profileStatus.textContent = /^VK-[0-9]{1,20}$/.test(state.playerId) ? 'VK ID' : 'ЛОКАЛЬНЫЙ ID';
+  }
+
+  async function initVKBridge() {
+    const params = new URLSearchParams(window.location.search);
+    const launchedFromVK = params.has('vk_user_id') || params.has('vk_app_id') || params.has('vk_platform');
+    const bridge = window.vkBridge;
+    if (!launchedFromVK || !bridge || typeof bridge.send !== 'function') return;
+
+    try {
+      await bridge.send('VKWebAppInit');
+      const user = await bridge.send('VKWebAppGetUserInfo');
+      if (!user || !/^\\d{1,20}$/.test(String(user.id || ''))) return;
+
+      state.playerId = 'VK-' + String(user.id);
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+      if (fullName) state.nickname = fullName.slice(0, 20);
+      if (saveState()) render();
+    } catch (_) {
+      // VK Bridge is optional: ordinary browsers and denied profile access keep the local profile.
+    }
   }
 
   function saveNickname() {
@@ -629,6 +651,7 @@
 
   handleInstallPrompt();
   render();
+  initVKBridge();
   loadPromos();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error)));

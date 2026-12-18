@@ -1,142 +1,105 @@
 #!/usr/bin/env python3
-"""Build the CyberPrime catalogue from live GamerPower giveaways.
-
-Prices are deterministic: retail value + giveaway type + popularity.
-No random pricing, external packages, or extra network requests are needed.
-"""
+"""Build a PC-only CyberPrime catalogue from live GamerPower giveaways."""
 import json
 import re
 import urllib.request
+from datetime import datetime, timezone
 
-API_URL = "https://www.gamerpower.com/api/giveaways"
+API_URL = "https://www.gamerpower.com/api/giveaways?platform=pc&sort-by=popularity"
 OUTPUT_FILE = "promos.json"
-MAX_GIVEAWAYS = 12
-
-BONUS_CARDS = [
-    {
-        "id": "bonus_mobile",
-        "category": "МОБИЛЬНАЯ СВЯЗЬ",
-        "title": "Скидка на мобильную связь",
-        "description": "Бонусная карточка партнёра. Добавьте свой промокод и реферальную ссылку.",
-        "price": 500,
-        "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
-        "url": "https://www.example.com/"
-    },
-    {
-        "id": "bonus_auto",
-        "category": "АВТО И СТРАХОВАНИЕ",
-        "title": "Скидка на автозапчасти или страховку",
-        "description": "Бонусная карточка партнёра. Добавьте свой промокод и реферальную ссылку.",
-        "price": 600,
-        "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
-        "url": "https://www.example.com/"
-    }
-]
+MAX_GIVEAWAYS = 15
 
 
-def calculate_price(worth, giveaway_type, users):
-    """Return a stable in-game price in credits (КР.)."""
-    match = re.search(r"([0-9]+(?:[.,][0-9]+)?)", str(worth or ""))
-    usd_value = float(match.group(1).replace(",", ".")) if match else None
+def is_active_pc_giveaway(item, now):
+    if not isinstance(item, dict):
+        return False
+    if str(item.get("status", "")).strip().lower() != "active":
+        return False
+    required = ("id", "title", "type", "platforms", "worth", "open_giveaway_url")
+    if not all(key in item for key in required):
+        return False
+    if "pc" not in str(item.get("platforms", "")).lower():
+        return False
+    end_date = str(item.get("end_date", "")).strip()
+    if end_date and end_date.lower() not in ("n/a", "na", "none", "null"):
+        try:
+            expiry = datetime.strptime(end_date, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+            if expiry <= now:
+                return False
+        except ValueError:
+            pass
+    return True
 
-    # Approximate retail-value bands in USD.
-    if usd_value is None:
-        base = 180
-    elif usd_value <= 3.99:
-        base = 150
-    elif usd_value <= 6.99:
-        base = 200
-    elif usd_value <= 9.99:
-        base = 250
-    elif usd_value <= 19.99:
-        base = 350
-    elif usd_value <= 39.99:
-        base = 500
-    else:
-        base = 650
 
+def category_for(platforms, giveaway_type):
     kind = str(giveaway_type or "").lower()
     if any(token in kind for token in ("dlc", "loot", "item")):
-        multiplier = 0.65
-    elif any(token in kind for token in ("beta", "playtest", "early access")):
-        multiplier = 0.55
-    else:
-        multiplier = 1.0
+        return "ИГРОВОЙ ЛУТ / DLC"
+    stores = str(platforms or "").lower()
+    if "steam" in stores:
+        return "STEAM • ИГРА"
+    if "epic games" in stores or "epic-games-store" in stores:
+        return "EPIC GAMES • ИГРА"
+    if "gog" in stores:
+        return "GOG • ИГРА"
+    if "itch" in stores:
+        return "ITCH.IO • ИГРА"
+    return "PC • ИГРА"
 
-    # Popularity bonus based on GamerPower's users counter.
-    count = int(users or 0)
-    if count >= 100000:
-        popularity_bonus = 100
-    elif count >= 50000:
-        popularity_bonus = 75
-    elif count >= 20000:
-        popularity_bonus = 50
-    elif count >= 5000:
-        popularity_bonus = 25
-    else:
-        popularity_bonus = 0
 
-    raw_price = base * multiplier + popularity_bonus
-    rounded = int((raw_price + 12.5) // 25) * 25
-    return max(100, min(800, rounded))
+def calculate_price(worth, giveaway_type):
+    """DLC/loot: 100-200; full games: 250-500 credits."""
+    kind = str(giveaway_type or "").lower()
+    match = re.search(r"([0-9]+(?:[.,][0-9]+)?)", str(worth or ""))
+    value = float(match.group(1).replace(",", ".")) if match else None
+    if any(token in kind for token in ("dlc", "loot", "item")):
+        if value is not None and value >= 10:
+            return 200
+        if value is not None and value >= 5:
+            return 150
+        return 100
+    if any(token in kind for token in ("beta", "playtest", "early access")):
+        return 150
+    if value is None:
+        return 300
+    if value <= 5:
+        return 250
+    if value <= 10:
+        return 300
+    if value <= 20:
+        return 400
+    return 500
 
 
 def main():
     request = urllib.request.Request(
         API_URL,
-        headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+        headers={"User-Agent": "CyberPrime/1.0 (+https://camypau633.github.io/)",
+                 "Accept": "application/json"}
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         payload = json.loads(response.read().decode("utf-8"))
-
     if not isinstance(payload, list):
         raise ValueError("GamerPower API did not return a JSON array")
 
-    active = [
-        item for item in payload
-        if isinstance(item, dict)
-        and str(item.get("status", "Active")).lower() == "active"
-        and all(key in item for key in (
-            "id", "title", "type", "platforms", "worth", "open_giveaway_url"
-        ))
-    ]
+    now = datetime.now(timezone.utc)
+    active = [item for item in payload if is_active_pc_giveaway(item, now)]
     giveaways = active[:MAX_GIVEAWAYS]
-    if len(giveaways) != MAX_GIVEAWAYS:
-        raise ValueError(
-            "Expected " + str(MAX_GIVEAWAYS) +
-            " active giveaways, received " + str(len(giveaways))
-        )
-
     catalogue = []
     for index, item in enumerate(giveaways, start=1):
-        giveaway_type = str(item["type"])
-        platforms = str(item["platforms"])
-        kind = giveaway_type.lower()
-        category = (
-            "ИГРОВОЙ ЛУТ / DLC"
-            if any(token in kind for token in ("dlc", "loot", "item"))
-            else "ИГРА (" + platforms + ")"
-        )
-        worth = str(item.get("worth", "N/A"))
-        price = calculate_price(worth, giveaway_type, item.get("users", 0))
+        worth = str(item.get("worth") or "N/A")
+        platforms = str(item.get("platforms") or "PC")
+        giveaway_type = str(item.get("type") or "Game")
         catalogue.append({
             "id": "auto_" + str(item["id"]),
             "number": str(index).zfill(2),
-            "category": category,
+            "category": category_for(platforms, giveaway_type),
             "title": str(item["title"]),
-            "description": (
-                "Бесплатная раздача (" + worth +
-                "). Забери ключ или доступ прямо сейчас."
-            ),
-            "price": price,
+            "description": "Официальная раздача (обычная цена: " + worth + "). Забери ключ или активируй доступ на платформе.",
+            "price": calculate_price(worth, giveaway_type),
             "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
             "url": str(item["open_giveaway_url"])
         })
-
-    for bonus in BONUS_CARDS:
-        card = dict(bonus)
-        card["number"] = str(len(catalogue) + 1).zfill(2)
-        catalogue.append(card)
 
     with open(OUTPUT_FILE, "w", encoding="utf-8", newline="\n") as output:
         json.dump(catalogue, output, ensure_ascii=False, indent=2)
