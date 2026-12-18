@@ -1,0 +1,38 @@
+name: Auto-update prize catalogue
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Refresh promos.json
+        run: python update_promos.py
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet -- promos.json; then
+            echo "promos.json is already up to date"
+            exit 0
+          fi
+          git config user.name "CyberPrime Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add promos.json
+          git commit -m "chore: auto-update prize catalogue"
+          git push origin HEAD:main

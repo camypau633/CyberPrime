@@ -46,6 +46,7 @@
       inventory: Array.isArray(saved.inventory)
         ? [...new Set(saved.inventory.map(item => typeof item === 'string' ? item : item && item.id).filter(id => typeof id === 'string' && id.length <= 160))].slice(0, 500)
         : [],
+      prizeDetails: saved.prizeDetails && typeof saved.prizeDetails === 'object' && !Array.isArray(saved.prizeDetails) ? saved.prizeDetails : {},
       paidRuns: Array.isArray(saved.paidRuns) ? [...new Set(saved.paidRuns.filter(id => typeof id === 'string' && id.length <= 160))].slice(-500) : [],
       achievementResetV1: saved.achievementResetV1 === 1 ? 1 : 0,
       maxFloors: Number.isSafeInteger(saved.maxFloors) && saved.maxFloors >= 0 && saved.maxFloors <= 100000 ? saved.maxFloors : 0,
@@ -154,16 +155,23 @@
     const root = $('#prize-list');
     if (root) root.innerHTML = '<div class="catalog-loading">ПОДКЛЮЧЕНИЕ К КАТАЛОГУ НАГРАД...</div>';
     try {
-      const response = await fetch('./promos.json', { cache: 'no-store' });
+      const response = await fetch('./promos.json?t=' + Date.now(), { cache: 'no-store' });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
       if (!Array.isArray(data)) throw new Error('promos.json должен содержать массив объектов');
       promos = data.filter(item =>
         item && typeof item.id === 'string' && item.id &&
-        typeof item.title === 'string' && typeof item.desc === 'string' &&
-        Number.isFinite(Number(item.cost)) && Number(item.cost) >= 0 &&
+        typeof item.title === 'string' &&
+        typeof (item.description ?? item.desc) === 'string' &&
+        Number.isFinite(Number(item.price ?? item.cost)) && Number(item.price ?? item.cost) >= 0 &&
         typeof item.code === 'string' && typeof item.url === 'string'
-      ).map(item => ({ ...item, cost: Math.floor(Number(item.cost)) }));
+      ).map((item, index) => ({
+        ...item,
+        number: String(item.number || String(index + 1).padStart(2, '0')),
+        tag: String(item.category || item.tag || 'СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ'),
+        desc: String(item.description ?? item.desc ?? ''),
+        cost: Math.floor(Number(item.price ?? item.cost))
+      }));
       promosLoaded = true;
       render();
     } catch (error) {
@@ -394,7 +402,11 @@
       lastDailyBonus: state.lastDailyBonus,
       lastDailyBonusAt: state.lastDailyBonusAt,
       inventory: [id, ...state.inventory.filter(item => item !== id)],
+      prizeDetails: { ...(state.prizeDetails || {}), [id]: { ...prize } },
       paidRuns: state.paidRuns.slice(-500),
+      testBalanceReset: state.testBalanceReset,
+      achievementResetV1: state.achievementResetV1,
+      maxFloors: state.maxFloors,
       cosmeticsOwned: state.cosmeticsOwned.slice(),
       cosmeticsEquipped: { ...state.cosmeticsEquipped }
     };
@@ -428,8 +440,8 @@
   function renderInventory() {
     const root = $('#inventory-list');
     if (!root) return;
-    const items = state.inventory.map(id => promos.find(item => item.id === id) || {
-      id, title: 'ПРОМОКОД В ХРАНИЛИЩЕ', desc: 'Промокод сохранён, но его карточка временно отсутствует в загруженном каталоге.', code: '', url: '', tag: 'СОХРАНЁННЫЙ ПРИЗ'
+    const items = state.inventory.map(id => promos.find(item => item.id === id) || (state.prizeDetails && state.prizeDetails[id]) || {
+      id, title: 'ПРОМОКОД В ХРАНИЛИЩЕ', desc: 'Промокод сохранён, но его карточка временно отсутствует в каталоге.', code: '', url: '', tag: 'СОХРАНЁННЫЙ ПРИЗ'
     });
     $('#inventory-count').textContent = items.length + ' ПРОМОКОДОВ';
     if (!state.inventory.length) {
