@@ -202,10 +202,10 @@
     try {
       await bridge.send('VKWebAppInit');
       const user = await bridge.send('VKWebAppGetUserInfo');
-      if (!user || !/^\\d{1,20}$/.test(String(user.id || ''))) return;
+      if (!user || !/^\d{1,20}$/.test(String(user.id || ''))) return;
 
       state.playerId = 'VK-' + String(user.id);
-      const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
       if (fullName) state.nickname = fullName.slice(0, 20);
       if (saveState()) render();
     } catch (_) {
