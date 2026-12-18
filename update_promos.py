@@ -77,9 +77,9 @@ def main():
         card["number"] = str(len(catalogue) + 1).zfill(2)
         catalogue.append(card)
 
-    with open(OUTPUT_FILE, "w", encoding="utf-8", newline="\\n") as output:
+    with open(OUTPUT_FILE, "w", encoding="utf-8", newline="\n") as output:
         json.dump(catalogue, output, ensure_ascii=False, indent=2)
-        output.write("\\n")
+        output.write("\n")
 
 
 if __name__ == "__main__":
