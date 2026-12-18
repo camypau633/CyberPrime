@@ -25,8 +25,8 @@ HREF_RE = re.compile(
     re.IGNORECASE
 )
 BRACKETED_TECH_RE = re.compile(
-    r"\s*[([]\s*(?:steam|epic(?:\s+games?)?|gog|itch(?:\.io)?|"
-    r"indiegala|beta|early\s+access|giveaway|free\s+key)[^])]*[)]]",
+    r"\s*[\(\[]\s*(?:steam|epic(?:\s+games?)?|gog|itch(?:\.io)?|"
+    r"indiegala|beta|early\s+access|giveaway|free\s+key)[^\)\]]*[\)\]]",
     re.IGNORECASE
 )
 NOISE_RE = re.compile(
