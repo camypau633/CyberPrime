@@ -389,9 +389,13 @@
     root.innerHTML = promos.map((prize, index) => {
       const owned = state.inventory.includes(prize.id);
       const enough = state.credits >= prize.cost;
-      const category = escapeHtml(prize.tag || 'СПЕЦИАЛЬНОЕ ПРЕДЛОЖЕНИЕ');
+      const rawCategory = String(prize.tag || 'PC');
+      const category = escapeHtml(rawCategory);
+      const platformKey = /epic/i.test(rawCategory) ? 'epic' : /gog/i.test(rawCategory) ? 'gog' : /steam/i.test(rawCategory) ? 'steam' : 'pc';
+      const platformIcon = platformKey === 'steam' ? '◉' : platformKey === 'epic' ? 'E' : platformKey === 'gog' ? 'G' : '⌘';
+      const platformLabel = platformKey === 'steam' ? 'STEAM' : platformKey === 'epic' ? 'EPIC GAMES' : platformKey === 'gog' ? 'GOG' : 'PC';
       return '<article class="prize-card">' +
-        '<div class="prize-art ' + (index % 3 === 1 ? 'art-pink' : index % 3 === 2 ? 'art-yellow' : 'art-cyan') + '"><span>' + String(index + 1).padStart(2, '0') + '</span></div>' +
+        '<div class="prize-art prize-art-' + platformKey + '"><span class="prize-number">' + String(index + 1).padStart(2, '0') + '</span><span class="platform-emblem" aria-label="' + platformLabel + '">' + platformIcon + '</span><span class="platform-caption">' + platformLabel + '</span></div>' +
         '<p class="eyebrow">' + category + '</p><h2>' + escapeHtml(prize.title) + '</h2><p>' + escapeHtml(prize.desc) + '</p>' +
         '<div class="prize-buy"><strong>' + prize.cost.toLocaleString('ru-RU') + ' <small>КР.</small></strong>' +
         '<button class="btn btn-small" type="button" data-buy="' + escapeHtml(prize.id) + '"' + (owned || !enough ? ' disabled' : '') + '>' + (owned ? 'ПОЛУЧЕНО' : enough ? 'ОБМЕНЯТЬ' : 'НЕ ХВАТАЕТ КРЕДИТОВ') + '</button></div>' +

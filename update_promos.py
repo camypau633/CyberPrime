@@ -1,13 +1,59 @@
 #!/usr/bin/env python3
-"""Build a PC-only CyberPrime catalogue from live GamerPower giveaways."""
+"""Build a PC-only CyberPrime catalogue with direct store destinations.
+
+The GitHub Actions runner contacts the upstream giveaway API. The player-facing
+site only receives direct store URLs and self-contained text metadata.
+"""
+import html
 import json
 import re
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from html.parser import HTMLParser
+from urllib.parse import urlparse
 
 API_URL = "https://www.gamerpower.com/api/giveaways?platform=pc&sort-by=popularity"
 OUTPUT_FILE = "promos.json"
 MAX_GIVEAWAYS = 15
+HREF_RE = re.compile(r"""href\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""", re.IGNORECASE)
+
+
+def is_gamerpower_url(value):
+    try:
+        host = (urlparse(value).hostname or "").lower().rstrip(".")
+        return host == "gamerpower.com" or host.endswith(".gamerpower.com")
+    except Exception:
+        return True
+
+
+def direct_instruction_url(instructions):
+    """Return the first absolute external href in instructions, excluding GamerPower."""
+    text = html.unescape(str(instructions or ""))
+    for match in HREF_RE.finditer(text):
+        candidate = next((part for part in match.groups() if part), "").strip().strip("\\\"'()")
+        candidate = html.unescape(candidate)
+        if not candidate:
+            continue
+        if candidate.startswith("//"):
+            candidate = "https:" + candidate
+        parsed = urlparse(candidate)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            continue
+        if is_gamerpower_url(candidate):
+            continue
+        return candidate
+    return ""
+
+
+def fallback_store_url(title, platforms):
+    stores = str(platforms or "").lower()
+    encoded = urllib.parse.quote_plus(str(title or "").strip())
+    if "epic" in stores:
+        return "https://store.epicgames.com/en-US/browse?q=" + encoded
+    if "gog" in stores:
+        return "https://www.gog.com/en/games?query=" + encoded
+    return "https://store.steampowered.com/search/?term=" + encoded
 
 
 def is_active_pc_giveaway(item, now):
@@ -15,7 +61,7 @@ def is_active_pc_giveaway(item, now):
         return False
     if str(item.get("status", "")).strip().lower() != "active":
         return False
-    required = ("id", "title", "type", "platforms", "worth", "open_giveaway_url")
+    required = ("id", "title", "type", "platforms", "worth")
     if not all(key in item for key in required):
         return False
     if "pc" not in str(item.get("platforms", "")).lower():
@@ -38,7 +84,7 @@ def category_for(platforms, giveaway_type):
     stores = str(platforms or "").lower()
     if "steam" in stores:
         return "STEAM • ИГРА"
-    if "epic games" in stores or "epic-games-store" in stores:
+    if "epic games" in stores or "epic-games-store" in stores or "epic" in stores:
         return "EPIC GAMES • ИГРА"
     if "gog" in stores:
         return "GOG • ИГРА"
@@ -84,23 +130,34 @@ def main():
 
     now = datetime.now(timezone.utc)
     active = [item for item in payload if is_active_pc_giveaway(item, now)]
-    giveaways = active[:MAX_GIVEAWAYS]
     catalogue = []
-    for index, item in enumerate(giveaways, start=1):
-        worth = str(item.get("worth") or "N/A")
+    for item in active:
+        title = str(item["title"])
         platforms = str(item.get("platforms") or "PC")
         giveaway_type = str(item.get("type") or "Game")
+        destination = direct_instruction_url(item.get("instructions"))
+        if not destination:
+            destination = fallback_store_url(title, platforms)
+        # Last line of defence: never publish an upstream-domain destination.
+        if is_gamerpower_url(destination):
+            destination = fallback_store_url(title, platforms)
+
+        worth = str(item.get("worth") or "N/A")
         catalogue.append({
             "id": "auto_" + str(item["id"]),
-            "number": str(index).zfill(2),
+            "number": str(len(catalogue) + 1).zfill(2),
             "category": category_for(platforms, giveaway_type),
-            "title": str(item["title"]),
-            "description": "Официальная раздача (обычная цена: " + worth + "). Забери ключ или активируй доступ на платформе.",
+            "title": title,
+            "description": "Официальное игровое предложение (обычная цена: " + worth + "). Открой магазин по прямой ссылке.",
             "price": calculate_price(worth, giveaway_type),
             "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
-            "url": str(item["open_giveaway_url"])
+            "url": destination
         })
+        if len(catalogue) >= MAX_GIVEAWAYS:
+            break
 
+    if not catalogue:
+        raise RuntimeError("The API returned no active PC giveaways; preserving the previous catalogue")
     with open(OUTPUT_FILE, "w", encoding="utf-8", newline="\n") as output:
         json.dump(catalogue, output, ensure_ascii=False, indent=2)
         output.write("\n")

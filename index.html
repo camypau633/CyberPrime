@@ -13,6 +13,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261218-auto-promos1">
+  <style>
+    /* Self-hosted prize artwork: no remote thumbnails or image requests. */
+    .prize-art{position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,rgba(150,90,255,.32),transparent 48%),linear-gradient(135deg,#17102b 0%,#090812 58%,#101b2c 100%)!important}
+    .prize-art:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,transparent 0 17px,rgba(255,255,255,.025) 18px 19px,transparent 20px 36px);opacity:.8}
+    .prize-art .prize-number{position:absolute;top:10px;left:12px;font:700 10px 'Space Grotesk',sans-serif;letter-spacing:2px;color:rgba(235,220,255,.65)}
+    .prize-art .platform-emblem{display:grid;place-items:center;width:58px;height:58px;border:1px solid rgba(220,200,255,.45);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(12,8,24,.7));font:800 35px 'Space Grotesk',sans-serif;color:#f4eaff;text-shadow:0 0 18px currentColor;box-shadow:0 0 28px rgba(173,110,255,.25),inset 0 0 18px rgba(255,255,255,.08)}
+    .prize-art .platform-caption{position:absolute;right:12px;bottom:9px;font:800 8px 'Space Grotesk',sans-serif;letter-spacing:2px;color:rgba(238,224,255,.78)}
+    .prize-art-steam{background:radial-gradient(circle at 50% 45%,rgba(103,232,249,.3),transparent 48%),linear-gradient(135deg,#102b3c,#090d18 65%,#14243a)!important}
+    .prize-art-steam .platform-emblem{color:#8cecff;border-color:rgba(103,232,249,.55);box-shadow:0 0 30px rgba(103,232,249,.24),inset 0 0 18px rgba(103,232,249,.1)}
+    .prize-art-epic{background:radial-gradient(circle at 50% 45%,rgba(244,114,208,.3),transparent 48%),linear-gradient(135deg,#34152f,#100b1b 65%,#27112c)!important}
+    .prize-art-epic .platform-emblem{color:#ffb5e8;border-color:rgba(244,114,208,.55);box-shadow:0 0 30px rgba(244,114,208,.23),inset 0 0 18px rgba(244,114,208,.1)}
+    .prize-art-gog{background:radial-gradient(circle at 50% 45%,rgba(250,204,21,.25),transparent 48%),linear-gradient(135deg,#332714,#100d18 65%,#2b2110)!important}
+    .prize-art-gog .platform-emblem{color:#ffe59a;border-color:rgba(250,204,21,.55);box-shadow:0 0 30px rgba(250,204,21,.2),inset 0 0 18px rgba(250,204,21,.1)}
+    .prize-art-pc{background:radial-gradient(circle at 50% 45%,rgba(167,139,250,.3),transparent 48%),linear-gradient(135deg,#24143b,#0b0a18 65%,#15203a)!important}
+  </style>
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
@@ -67,7 +82,7 @@
         <div class="section-heading"><div><p class="eyebrow">ТВОИ ВОЗМОЖНОСТИ</p><h1 id="terminal-title">Игры и <span>лут</span></h1></div></div>
         <p class="page-intro">Обменивай кредиты на реальные игровые раздачи для ПК.</p>
         <div class="prize-grid" id="prize-list"><div class="catalog-loading">ПОДКЛЮЧЕНИЕ К КАТАЛОГУ НАГРАД...</div></div>
-        <p class="fine-print">Актуальные игровые раздачи предоставляются <a href="https://www.gamerpower.com/" target="_blank" rel="noopener noreferrer">GamerPower</a>.</p>
+        <p class="fine-print">Каталог игровых предложений обновляется автоматически. Изображения карточек встроены в интерфейс.</p>
       </section>
       <section class="view" id="view-customize" aria-labelledby="customize-title">
         <div class="section-heading"><div><p class="eyebrow">ТВОЙ СТИЛЬ</p><h1 id="customize-title">Личная <span>кастомизация</span></h1></div><span class="status" id="customize-balance">0 КР.</span></div>
