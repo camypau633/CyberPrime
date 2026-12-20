@@ -1,17 +1,7 @@
 [
   {
-    "id": "auto_2994",
-    "number": "01",
-    "category": "STEAM • ИГРА",
-    "title": "Breathedge",
-    "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
-    "price": 500,
-    "code": "АКТИВАЦИЯ ПО ССЫЛКЕ",
-    "url": "https://www.fanatical.com/en/game/breathedge"
-  },
-  {
     "id": "auto_3328",
-    "number": "02",
+    "number": "01",
     "category": "PC • ИГРА",
     "title": "Best Plumber",
     "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
@@ -21,7 +11,7 @@
   },
   {
     "id": "auto_3331",
-    "number": "03",
+    "number": "02",
     "category": "PC • ИГРА",
     "title": "Last Room",
     "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
@@ -31,7 +21,7 @@
   },
   {
     "id": "auto_3334",
-    "number": "04",
+    "number": "03",
     "category": "PC • ИГРА",
     "title": "Mysterious House",
     "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
@@ -41,7 +31,7 @@
   },
   {
     "id": "auto_3340",
-    "number": "05",
+    "number": "04",
     "category": "PC • ИГРА",
     "title": "ANCIENT EVIL",
     "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
@@ -51,7 +41,7 @@
   },
   {
     "id": "auto_3086",
-    "number": "06",
+    "number": "05",
     "category": "ИГРОВОЙ ЛУТ / DLC",
     "title": "3on3 FreeStyle: Beginner's Starter Kit",
     "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
@@ -61,7 +51,7 @@
   },
   {
     "id": "auto_3346",
-    "number": "07",
+    "number": "06",
     "category": "PC • ИГРА",
     "title": "My Darkest Witch",
     "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
@@ -71,7 +61,7 @@
   },
   {
     "id": "auto_3868",
-    "number": "08",
+    "number": "07",
     "category": "ИГРОВОЙ ЛУТ / DLC",
     "title": "3on3 FreeStyle: 10th Anniversary Memory Pack",
     "description": "Проверенная раздача. Открой официальную страницу магазина для получения игры или контента.",
